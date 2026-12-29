@@ -21,29 +21,18 @@ export class PostController<T extends AnyObject> {
   constructor(protected readonly fields: FormFields | FormFieldsFn) {}
 
   /**
-   * Parse the form body and decide whether this is a save and continue, a cancel or a session time out
+   * Parse the form body and decide whether this is a save and continue or a cancel
    */
   public async post(req: AppRequest<T>, res: Response): Promise<void> {
     const fields = typeof this.fields === 'function' ? this.fields(req.session.userCase) : this.fields;
     const form = new Form(fields);
 
-    const { saveBeforeSessionTimeout, _csrf, ...formData } = form.getParsedBody(req.body);
-    if (req.body.saveBeforeSessionTimeout) {
-      await this.saveBeforeSessionTimeout(req, res, formData);
-    } else if (req.body.cancel) {
+    const { _csrf, ...formData } = form.getParsedBody(req.body);
+    if (req.body.cancel) {
       await this.cancel(res);
     } else {
       await this.saveAndContinue(req, res, form, formData);
     }
-  }
-
-  private async saveBeforeSessionTimeout(req: AppRequest<T>, res: Response, formData: Partial<Case>): Promise<void> {
-    try {
-      await this.save(req, formData, this.getEventName(req));
-    } catch {
-      // ignore
-    }
-    res.end();
   }
 
   private async saveAndContinue(req: AppRequest<T>, res: Response, form: Form, formData: Partial<Case>): Promise<void> {

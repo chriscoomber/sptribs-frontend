@@ -108,7 +108,7 @@ test.fail('a form cannot change which case is saved', async ({ page }) => {
   await expectPath(page, '/cica-reference-number');
 });
 
-test.fail('timing out does not cause an error', async ({ page }) => {
+test('timing out does not cause an error', async ({ page }) => {
   await page.clock.install();
   await startAppeal(page);
   const failedRequests: string[] = [];
