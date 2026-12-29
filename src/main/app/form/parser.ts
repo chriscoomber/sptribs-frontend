@@ -18,29 +18,23 @@ export const convertToDateObject: DateParser = (property, body) =>
 export const trimString = (property: string, body: Record<string, unknown>): string =>
   body[property]?.toString().trim() || '';
 
-type CheckboxParser = (isSavingAndSigningOut: boolean) => ([key, field]: [string, FormField]) => [string, FormField];
+type CheckboxParser = ([key, field]: [string, FormField]) => [string, FormField];
 
-export const setupCheckboxParser: CheckboxParser =
-  isSavingAndSigningOut =>
-  ([key, field]) => {
-    if ((field as FormOptions)?.type === 'checkboxes' && key !== 'applicantStatementOfTruth') {
-      field.parser = formData => {
-        const checkbox = formData[key] ?? [];
-        let checkboxValues;
-        if ((field as FormOptions).values.length > 1) {
-          checkboxValues = checkbox.filter(Boolean);
-        } else if (Array.isArray(checkbox)) {
-          checkboxValues = checkbox[checkbox.length - 1];
-        } else {
-          checkboxValues = checkbox;
-        }
+export const setupCheckboxParser: CheckboxParser = ([key, field]) => {
+  if ((field as FormOptions)?.type === 'checkboxes') {
+    field.parser = formData => {
+      const checkbox = formData[key] ?? [];
+      let checkboxValues;
+      if ((field as FormOptions).values.length > 1) {
+        checkboxValues = checkbox.filter(Boolean);
+      } else if (Array.isArray(checkbox)) {
+        checkboxValues = checkbox[checkbox.length - 1];
+      } else {
+        checkboxValues = checkbox;
+      }
 
-        if (isSavingAndSigningOut && !checkboxValues) {
-          checkboxValues = null;
-        }
-
-        return [[key, checkboxValues]];
-      };
-    }
-    return [key, field];
-  };
+      return [[key, checkboxValues]];
+    };
+  }
+  return [key, field];
+};

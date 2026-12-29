@@ -30,20 +30,6 @@
 
         {{
           govukButton({
-            text: getContent(form.saveAsDraft.text),
-            classes: "govuk-button--secondary",
-            preventDoubleClick: true,
-            type: "submit",
-            name: "saveAsDraft",
-            value: true,
-            attributes: {
-              id: 'main-form-save-as-draft'
-            }
-          }) if getContent(form.saveAsDraft.text)
-        }}
-
-        {{
-          govukButton({
             text: getContent(form.cancel.text),
             classes: "govuk-button--secondary",
             preventDoubleClick: true,
@@ -58,12 +44,5 @@
       </div>
     {% endblock %}
     {% block after_form %}{% endblock %}
-
-    {# TODO uncomment this once we have save as draft fuctionality #}
-    {# <p class="govuk-body">
-      <button class="hmcts-button-link" type="submit" name="saveandsignout" value="true" data-prevent-double-click="true" data-module="govuk-button"/>
-      {{ saveAsDraft }}
-      </button>
-    </p>#}
   </div>
 </form>

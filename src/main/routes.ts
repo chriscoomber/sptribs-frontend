@@ -18,10 +18,8 @@ import { ContactUsGetController } from './steps/contact-us/get';
 import DocumentDownloadController from './steps/dashboard/download';
 import DashboardGetController from './steps/dashboard/get';
 import { ErrorController } from './steps/error/error.controller';
-import { HomeGetController } from './steps/home/get';
 import PostcodeErrorGetController from './steps/postcode-error/get';
 import { PrivacyPolicyGetController } from './steps/privacy-policy/get';
-import { SaveSignOutGetController } from './steps/save-sign-out/get';
 import { TermsAndConditionsGetController } from './steps/terms-and-conditions/get';
 import { TimedOutGetController } from './steps/timed-out/get';
 import {
@@ -33,12 +31,10 @@ import {
   CSRF_TOKEN_ERROR_URL,
   DASHBOARD_URL,
   DOCUMENT_DOWNLOAD_URL,
-  HOME_URL,
   KEEP_ALIVE_URL,
   NOT_AUTHORISED,
   POSTCODE_ERROR_URL,
   PRIVACY_POLICY,
-  SAVE_AND_SIGN_OUT,
   TERMS_AND_CONDITIONS,
   TIMED_OUT_URL,
 } from './steps/urls';
@@ -64,8 +60,6 @@ export class Routes {
     const errorController = new ErrorController();
 
     app.get(CSRF_TOKEN_ERROR_URL, errorHandler(errorController.CSRFTokenError));
-    app.get(HOME_URL, errorHandler(new HomeGetController().get));
-    app.get(SAVE_AND_SIGN_OUT, errorHandler(new SaveSignOutGetController().get));
     app.get(TIMED_OUT_URL, errorHandler(new TimedOutGetController().get));
     app.get(PRIVACY_POLICY, errorHandler(new PrivacyPolicyGetController().get));
     app.get(TERMS_AND_CONDITIONS, errorHandler(new TermsAndConditionsGetController().get));

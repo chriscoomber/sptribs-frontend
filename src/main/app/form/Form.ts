@@ -1,4 +1,3 @@
-//import { SummaryListContent } from '../../steps/common/models/summaryListContent';
 import { Case, CaseWithId } from '../case/case';
 import { AnyObject } from '../controller/PostController';
 
@@ -15,7 +14,7 @@ export class Form {
     const fields = checkFields || this.fields;
 
     const parsedBody = Object.entries(fields)
-      .map(setupCheckboxParser(!!body.saveAndSignOut))
+      .map(setupCheckboxParser)
       .filter(([, field]) => typeof field?.parser === 'function')
       .flatMap(([key, field]) => {
         const parsed = field.parser?.(body);
@@ -73,43 +72,8 @@ export class Form {
 
     return errors;
   }
-
-  public getFieldNames(): Set<string> {
-    const fields = this.fields;
-    const fieldNames: Set<string> = new Set();
-    for (const fieldKey in fields) {
-      const stepField = fields[fieldKey] as FormOptions;
-      if (stepField.values && stepField.type !== 'date') {
-        for (const [, value] of Object.entries(stepField.values)) {
-          if (value.name) {
-            fieldNames.add(value.name);
-          } else {
-            fieldNames.add(fieldKey);
-          }
-          if (value.subFields) {
-            for (const field of Object.keys(value.subFields)) {
-              fieldNames.add(field);
-            }
-          }
-        }
-      } else {
-        fieldNames.add(fieldKey);
-      }
-    }
-
-    return fieldNames;
-  }
-
-  public isComplete(body: Partial<Case>): boolean {
-    for (const field of this.getFieldNames().values()) {
-      if (body[field] === undefined || body[field] === null) {
-        return false;
-      }
-    }
-
-    return true;
-  }
 }
+
 export type DropdownOptionsLookup = (lang: Record<string, never>) => [];
 
 export type LanguageLookup = (lang: Record<string, never>) => string;
@@ -125,10 +89,6 @@ export type FormFieldsFn = (userCase: Partial<Case>, language?: string) => FormF
 
 export interface FormContent {
   submit?: {
-    text: Label;
-    classes?: string;
-  };
-  saveAsDraft?: {
     text: Label;
     classes?: string;
   };
@@ -157,8 +117,6 @@ export interface FormOptions {
   validator?: Validator;
   parser?: Parser;
   disabled?: boolean;
-
-  // rows?: SummaryListContent;
 }
 
 export interface FormInput {
@@ -211,7 +169,6 @@ export type FormError = {
 
 interface CaseWithFormData extends CaseWithId {
   _csrf: string;
-  saveAndSignOut?: string;
   saveBeforeSessionTimeout?: string;
   sendToApplicant2ForReview?: string;
   addAnotherName?: string;

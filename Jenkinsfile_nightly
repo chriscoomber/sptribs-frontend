@@ -46,7 +46,7 @@ pipelineConf.vaultSecrets = secrets
 
 
 withNightlyPipeline(type, product, component) {
-  env.TEST_URL = "https://sptribs-frontend.aat.platform.hmcts.net/?edgecaseType=CIC"
+  env.TEST_URL = "https://sptribs-frontend.aat.platform.hmcts.net/"
   env.SPTRIBS_FRONTEND_URL = "https://sptribs-frontend.aat.platform.hmcts.net/"
   loadVaultSecrets(secrets)
 
