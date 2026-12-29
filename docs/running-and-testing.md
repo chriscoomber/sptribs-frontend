@@ -113,7 +113,22 @@ Jest (`jest.config.js`) runs `*.test.ts` files under `src/main` with `ts-jest` i
 
 Unit tests sit next to the code they test, for example `src/main/steps/dashboard-telemetry.test.ts` or the `content.test.ts` file in each step directory.
 
-`yarn cichecks` runs install, build, lint and unit tests together. The GitHub `checks.yml` workflow runs it on every pull request and on every push to `master`.
+`yarn cichecks` runs install, build, lint and unit tests together. The GitHub `checks.yml` workflow runs it, the browser tests and the wording check on every pull request and on every push to `master`.
+
+`yarn lint:wording` fails while any text under `src/main` still contains `STRING_PLACEHOLDER`, and lists where. Add that marker to new or changed English and Welsh wording that is waiting for approval, and remove it once approved. It is a separate job in `checks.yml`, and is not part of `yarn lint` or the commit hook, so unapproved wording can be committed and pushed but shows as a failure on the pull request.
+
+## Browser tests
+
+```bash
+yarn playwright install chromium   # once
+yarn test:browser
+```
+
+These Playwright tests (`src/test/browser`) start the app with the [mock services](#with-mock-services-no-vpn) and use it as a citizen would, so they need no VPN. They check what users see and what reaches CCD. If the app is already running with `yarn start-with-mocks`, they use that copy. `checks.yml` runs them on every pull request.
+
+Tests in `known-bugs.spec.ts` describe the right behaviour for bugs that are not fixed yet, so they are expected to fail. When a fix makes one pass, Playwright reports it as an error until `test.fail` is changed to `test`.
+
+The end-to-end tests in a separate repository, described below, cover the deployed app and its real services.
 
 ## Smoke tests
 

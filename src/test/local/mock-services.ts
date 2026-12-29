@@ -170,10 +170,15 @@ const caseApi = (): Router => {
   return router;
 };
 
-/** The equality questionnaire: returns the citizen to the app straight away. */
+/**
+ * The equality questionnaire: returns the citizen to the app without asking anything. The short delay stands in for the
+ * time a person takes. Without it the app, which redirects here before its session is saved, can lose the PCQ ID.
+ */
 const pcq = (): Router => {
   const router = Router();
-  router.get('/service-endpoint', (req, res) => res.redirect(String(req.query.returnUrl)));
+  router.get('/service-endpoint', (req, res) => {
+    setTimeout(() => res.redirect(String(req.query.returnUrl)), 300);
+  });
   return router;
 };
 
