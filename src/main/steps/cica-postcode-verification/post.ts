@@ -34,7 +34,7 @@ export default class PostcodeVerificationPostController extends PostController<A
     }
 
     const postcode = req.body.postcode as string;
-    const ccdReference = req.session.userCase?.id;
+    const ccdReference = req.session.dashboardCase?.id;
 
     if (!ccdReference) {
       trackDashboardEvent(req, {

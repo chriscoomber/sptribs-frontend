@@ -341,9 +341,13 @@ export class UploadController extends PostController<AnyObject> {
   private setUpForm(req: AppRequest<AnyObject>): void {
     const fields = typeof this.fields === 'function' ? this.fields(req.session.userCase) : this.fields;
     const form = new Form(fields);
-    const { _csrf, ...formData } = form.getParsedBody(req.body);
+    const formData = form.getParsedBody(req.body);
     req.session.errors = form.getErrors(formData);
     Object.assign(req.session.userCase, formData);
+    // The page's template adds this question itself, so it isn't in the form's fields
+    if ('additionalInformation' in req.body) {
+      req.session.userCase.additionalInformation = req.body.additionalInformation as string;
+    }
   }
 
   private getTotalUploadDocumentsFromSessionProperty(req: AppRequest<AnyObject>, totalUploadDocuments: number): number {

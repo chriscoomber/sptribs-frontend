@@ -87,6 +87,18 @@ describe('GOV.UK page templates', () => {
     expect(html).toContain(lookupTranslations.errors.en.ccdReference.containsInvalidCharacters);
   });
 
+  test('the confirm new appeal page shows the reference that was not found, safely', () => {
+    const html = templates.render('cica-confirm-new/template.njk', {
+      ...page,
+      line1Part1: 'before (',
+      line1Part2: ') after',
+      form: { fields: {}, submit: {} },
+      ccdReferenceNumber: '<1234>',
+    });
+
+    expect(html).toContain('before (&lt;1234&gt;) after');
+  });
+
   test.each(['common/page.njk', 'timed-out/template.njk', 'template.njk', 'landing.njk', 'authless-templates.njk'])(
     '%s renders one semantic header and footer',
     template => {

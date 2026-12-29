@@ -14,16 +14,11 @@ export default class PostcodeVerificationGetController extends GetController {
   }
 
   public async get(req: AppRequest, res: Response): Promise<void> {
-    const sessionCase = req.session.userCase;
-
-    if (!sessionCase?.id) {
+    if (!req.session.dashboardCase?.id) {
       return res.redirect(CICA_LOOKUP);
     }
 
     req.session.validatedPostcode = undefined;
-    if (req.session.userCase) {
-      req.session.userCase['postcode'] = undefined;
-    }
 
     await super.get(req, res);
   }
