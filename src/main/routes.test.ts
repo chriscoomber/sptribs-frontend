@@ -13,12 +13,10 @@ import {
   CONTACT_US,
   CSRF_TOKEN_ERROR_URL,
   EQUALITY,
-  HOME_URL,
   PRIVACY_POLICY,
   REPRESENTATION,
   REPRESENTATION_QUALIFIED,
   REPRESENTATIVES_DETAILS,
-  SAVE_AND_SIGN_OUT,
   SUBJECT_CONTACT_DETAILS,
   TERMS_AND_CONDITIONS,
   TIMED_OUT_URL,
@@ -50,8 +48,6 @@ describe('Routes', () => {
     expect(appMock.get).toHaveBeenCalledWith(CONTACT_US, undefined);
 
     expect(appMock.get).toHaveBeenCalledWith(CSRF_TOKEN_ERROR_URL, undefined);
-    expect(appMock.get).toHaveBeenCalledWith(HOME_URL, undefined);
-    expect(appMock.get).toHaveBeenCalledWith(SAVE_AND_SIGN_OUT, undefined);
     expect(appMock.get).toHaveBeenCalledWith(SUBJECT_CONTACT_DETAILS, undefined);
     expect(appMock.get).toHaveBeenCalledWith(REPRESENTATION, undefined);
     expect(appMock.get).toHaveBeenCalledWith(REPRESENTATION_QUALIFIED, undefined);

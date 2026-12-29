@@ -341,7 +341,7 @@ export class UploadController extends PostController<AnyObject> {
   private setUpForm(req: AppRequest<AnyObject>): void {
     const fields = typeof this.fields === 'function' ? this.fields(req.session.userCase) : this.fields;
     const form = new Form(fields);
-    const { saveAndSignOut, saveBeforeSessionTimeout, _csrf, ...formData } = form.getParsedBody(req.body);
+    const { saveBeforeSessionTimeout, _csrf, ...formData } = form.getParsedBody(req.body);
     req.session.errors = form.getErrors(formData);
     Object.assign(req.session.userCase, formData);
   }

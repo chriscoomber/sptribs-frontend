@@ -30,9 +30,6 @@ services:
     path: '/service-endpoint'
     tokenKey: 'NEED TO INSERT SECRET'
     enabled: true
-  postcodeLookup:
-    url: 'https://api.os.uk/search/places/v1'
-    token: 'NEED TO INSERT SECRET'
   dssUpdate:
     url: 'https://sptribs-dss-update-case-web.aat.platform.hmcts.net'
   hmctsHomePage:
@@ -57,9 +54,6 @@ documentUpload:
     totalAdditionalDocuments: 20
     totalOtherInformation: 20
     sizeInBytes: 104857600
-queryParamsforApp:
-  query:
-    CIC: 'CIC'
 caseType: 'CriminalInjuriesCompensation'
 jurisdiction: 'ST_CIC'
 cookies:

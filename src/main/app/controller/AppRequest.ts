@@ -31,13 +31,10 @@ export interface AppSession extends Session {
   userCase: CaseWithId;
   ccdReferenceForRetry?: string;
   validatedPostcode?: string;
-  eligibility: Eligibility;
   lang: string | undefined;
   errors: FormError[] | undefined;
   fileErrors: any[];
-  addresses: [];
   returnUrl?: string;
-  cookieStorageMessage?: boolean;
   /**
    * Unordered list of pages that the user should visit before returning to check-your-answers page,
    * when in a ?check-answers flow.
@@ -52,11 +49,4 @@ export interface UserDetails {
   givenName: string;
   familyName: string;
   roles: string[];
-}
-
-export interface Eligibility {
-  under18Eligible?: string;
-  marriedEligible?: string;
-  livedUKEligible?: string;
-  under21Eligible?: string;
 }

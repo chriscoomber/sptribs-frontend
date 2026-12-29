@@ -32,7 +32,6 @@ The app uses [node-config](https://github.com/node-config/node-config). Values a
 | `PCQ_TOKEN` | `services.equalityAndDiversity.tokenKey` | placeholder | Key used to sign the PCQ hand-off parameters |
 | `PCQ_ENABLED` | `services.equalityAndDiversity.enabled` | `true` | Turns the PCQ hand-off on or off |
 | `DSS_UPDATE_URL` | `services.dssUpdate.url` | AAT `sptribs-dss-update-case-web` | Link to the update-case app |
-| none | `services.postcodeLookup.url`, `.token` | Ordnance Survey Places API, placeholder | Address lookup |
 | `REDIS_HOST`, `REDIS_PORT` | `session.redis.host`, `.port` | empty, `10000` | Session store. With no host, sessions use a file store in `/tmp` |
 | `APPINSIGHTS_KEY` | `appInsights.instrumentationKey` | empty | Application Insights |
 | `CASE_TYPE`, `JURISDICTION` | `caseType`, `jurisdiction` | `CriminalInjuriesCompensation`, `ST_CIC` | Case type for CCD and CDAM calls |
@@ -49,7 +48,6 @@ Other keys in `default.yaml` without an environment variable:
 | `documentUpload.validation.totalAdditionalDocuments` | `20` | Maximum additional documents |
 | `documentUpload.validation.totalOtherInformation` | `20` | Maximum other information documents |
 | `documentUpload.validation.sizeInBytes` | `104857600` | Maximum file size (100 MB) |
-| `queryParamsforApp.query` | `CIC: 'CIC'` | Accepted values of the landing page `edgecaseType` parameter |
 | `security.referrerPolicy` | `origin` | `Referrer-Policy` header set by Helmet |
 | `health.timeout`, `health.deadline` | `5000`, `15000` | Health check timeouts in milliseconds |
 | `cookies.expiryTime` | `365` | Cookie preferences lifetime in days |
@@ -70,7 +68,6 @@ The Helm chart lists the secrets to mount from the `sptribs-<env>` Azure Key Vau
 | `redis-new` (mounted with the alias `redis-access-key`) | `session.redis.key` |
 | `s2s-case-api-secret` | `services.authProvider.secret` |
 | `app-insights-connection-string` (`app-insights-connection-string-preview` in preview, aliased) | `appInsights.instrumentationKey` |
-| `postcode-lookup-token` | `services.postcodeLookup.token` |
 | `specialTribunals-cic-pcq-token` | `services.equalityAndDiversity.tokenKey` |
 | `sptribs-frontend-dynatrace-url` | `dynatrace.dynatraceUrl` |
 
@@ -83,7 +80,7 @@ To add a secret:
 
 ### Development mode
 
-In development mode `PropertiesVolume` does not read a mounted volume. It runs `az keyvault secret show --vault-name sptribs-aat` for `idam-ui-secret`, `s2s-case-api-secret`, `postcode-lookup-token` and `specialTribunals-cic-pcq-token`, and writes the values into the same config keys. You need `az login` with read access to that vault and, for AAT, the VPN. These values replace anything set through `IDAM_SECRET`, `SERVICE_AUTH_SECRET` or `PCQ_TOKEN`.
+In development mode `PropertiesVolume` does not read a mounted volume. It runs `az keyvault secret show --vault-name sptribs-aat` for `idam-ui-secret`, `s2s-case-api-secret` and `specialTribunals-cic-pcq-token`, and writes the values into the same config keys. You need `az login` with read access to that vault and, for AAT, the VPN. These values replace anything set through `IDAM_SECRET`, `SERVICE_AUTH_SECRET` or `PCQ_TOKEN`.
 
 Set `loadSecretsWithAzureCli` to `false` to skip this step and use the configured values, as `yarn start-with-mocks` does. It is `true` by default and has no effect in production mode.
 

@@ -1,53 +1,39 @@
 import { mockRequest } from '../../test/unit/utils/mockRequest';
-import { AppRequest } from '../app/controller/AppRequest';
 
-import { APPLYING_WITH_URL, TASK_LIST_URL } from './urls';
+import {
+  CHECK_YOUR_ANSWERS,
+  CICA_REFERENCE_NUMBER,
+  REPRESENTATION,
+  REPRESENTATION_QUALIFIED,
+  REPRESENTATIVES_DETAILS,
+  SUBJECT_CONTACT_DETAILS,
+  SUBJECT_DETAILS,
+} from './urls';
 
-import { getNextIncompleteStepUrl, getNextStepUrl } from './index';
+import { getNextStepUrl } from './index';
 
-describe('getNextIncompleteStepUrl()', () => {
-  it('returns the next step when correct details a passed', () => {
-    expect(getNextIncompleteStepUrl(mockRequest())).not.toBe(TASK_LIST_URL);
+describe('getNextStepUrl()', () => {
+  it('returns the page after the current one', () => {
+    expect(getNextStepUrl(mockRequest({ path: SUBJECT_DETAILS }), {})).toBe(SUBJECT_CONTACT_DETAILS);
   });
-});
 
-describe('Steps', () => {
-  describe('getNextStep()', () => {
-    let mockReq: AppRequest;
-    beforeEach(() => {
-      mockReq = mockRequest();
-    });
+  it('returns the first page when the current page is not in the sequence', () => {
+    expect(getNextStepUrl(mockRequest({ path: '/non-existing-url' }), {})).toBe(SUBJECT_DETAILS);
+  });
 
-    it('returns the next step when correct details a passed', () => {
-      mockReq.originalUrl = APPLYING_WITH_URL;
-      const data = {};
-      expect(getNextStepUrl(mockReq, data)).not.toBe(TASK_LIST_URL);
-    });
+  it('returns to check your answers after changing an answer', () => {
+    const req = mockRequest({ path: CICA_REFERENCE_NUMBER, query: { 'check-answers': '' } });
+    expect(getNextStepUrl(req, {})).toBe(CHECK_YOUR_ANSWERS);
+  });
 
-    it('moves into a dead end when the response matches', () => {
-      mockReq.originalUrl = APPLYING_WITH_URL;
-      const data = {};
-      const actual = getNextStepUrl(mockReq, data);
-      expect(actual).not.toBe('/task-list');
-    });
+  it('visits the pages that a changed answer added before returning to check your answers', () => {
+    const session = { pagesToVisitInCya: [REPRESENTATION_QUALIFIED, REPRESENTATIVES_DETAILS] };
+    const query = { 'check-answers': '' };
 
-    it('keeps the query string', () => {
-      mockReq.originalUrl = `${APPLYING_WITH_URL}?customQueryString`;
-      const data = {};
-      expect(getNextStepUrl(mockReq, data)).not.toBe(`${TASK_LIST_URL}?customQueryString`);
-    });
-
-    it('returns task list url in case of unrecognised urls', () => {
-      mockReq.originalUrl = '/non-existing-url';
-      const data = {};
-      expect(getNextStepUrl(mockReq, data)).not.toBe(TASK_LIST_URL);
-    });
-
-    it('returns task list url in case of saveAsDraft', () => {
-      mockReq.originalUrl = `${APPLYING_WITH_URL}`;
-      const data = {};
-      mockReq.body['saveAsDraft'] = true;
-      expect(getNextStepUrl(mockReq, data)).not.toBe(TASK_LIST_URL);
-    });
+    expect(getNextStepUrl(mockRequest({ path: REPRESENTATION, query, session }), {})).toBe(REPRESENTATION_QUALIFIED);
+    expect(getNextStepUrl(mockRequest({ path: REPRESENTATION_QUALIFIED, query, session }), {})).toBe(
+      REPRESENTATIVES_DETAILS
+    );
+    expect(getNextStepUrl(mockRequest({ path: REPRESENTATIVES_DETAILS, query, session }), {})).toBe(CHECK_YOUR_ANSWERS);
   });
 });
