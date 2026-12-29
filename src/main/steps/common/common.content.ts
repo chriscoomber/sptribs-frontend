@@ -15,7 +15,6 @@ const en = {
   errorPrefix: 'Error:',
   back: 'Back',
   continue: 'Continue',
-  next: 'Next',
   change: 'Change',
   upload: 'Upload',
   download: 'Download',
@@ -24,12 +23,9 @@ const en = {
   required: 'You have not answered the question. You need to select an answer before continuing.',
   notAnswered: 'You have not answered the question.',
   errorSaving: 'We’re having technical problems saving your application. Try again in a few minutes.',
-  errorSendingInvite:
-    'Sorry, we’re having technical problems sending your application for review. Please try again in a few minutes.',
   ogl: 'All content is available under the <a class="govuk-footer__link" href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" rel="license">Open Government Licence v3.0</a>, except where otherwise stated',
   copyright: '© Crown copyright',
   errorSummaryHeading: 'There is a problem',
-  cancel: 'Cancel',
   signOut: 'Sign out',
   signIn: 'Sign in',
   accessibility: 'Accessibility statement',
@@ -73,7 +69,6 @@ const en = {
   welsh: 'Welsh',
   webChat: 'Web chat',
   webChatDetails: 'Get some help by messaging an agent online',
-  webChatLink: 'Start webchat',
   email: 'Email',
   emailDetails: 'Email the department and we will get back to you in due course',
   contactEmail: 'cic.enquiries@justice.gov.uk',
@@ -90,10 +85,6 @@ const en = {
   byPostAddress: '20 York Street',
   byPostAddressRegion: 'Glasgow',
   byPostAddressPostcode: 'G2 8GT',
-  habitualResidentHelpText1:
-    'This may include working, owning property, having children in school, and your main family life taking place in England or Wales.',
-  habitualResidentHelpText2:
-    'The examples above aren’t a complete list of what makes up habitual residence, and just because some of them apply to you doesn’t mean you’re habitually resident. If you’re not sure, you should get legal advice.',
   cookiesHeading: 'Cookies on',
   cookiesLine1: 'We use some essential cookies to make this service work.',
   cookiesLine2:
@@ -119,7 +110,6 @@ const en = {
 };
 
 const cy: typeof en = {
-  ...en, // @TODO delete me to get a list of missing translations
   phase: 'Beta',
   serviceName: 'Apelio i’r Tribiwnlys Haen Gyntaf',
   feedback:
@@ -188,6 +178,7 @@ const cy: typeof en = {
   webChatDetails: 'Gofynnwch am gymorth drwy anfon neges at asiant ar-lein.',
   email: 'E-bost',
   emailDetails: 'E-bostiwch yr adran a gwnawn gysylltu â chi maes o law.',
+  contactEmail: 'cic.enquiries@justice.gov.uk',
   telephone: 'Ffôn',
   telephoneNumber: '0300 790 6234',
   telephoneDetails: 'Siaradwch gydag un o’n hasiantau nawr dros y ffôn',
@@ -215,6 +206,10 @@ const cy: typeof en = {
   allowAnalyticsCookies: 'Caniatáu cwcis sy’n mesur defnydd o’r wefan?',
   useAnalyticsCookies: 'Defnyddio cwcis sy’n mesur fy nefnydd o’r wefan',
   doNotUseAnalyticsCookies: 'Peidio â defnyddio cwcis sy’n mesur fy nefnydd o’r wefan',
+  cookiesSaved: 'STRING_PLACEHOLDER Cafodd gosodiadau eich cwcis eu cadw',
+  additionalCookies:
+    'STRING_PLACEHOLDER Efallai y bydd gwasanaethau’r llywodraeth yn gosod cwcis ychwanegol ac, os felly, bydd ganddynt eu polisi cwcis a’u baner eu hunain.',
+  goToHomepage: 'STRING_PLACEHOLDER Mynd i’r hafan',
   apmCookiesHeadings: 'Caniatáu cwcis sy’n mesur y broses o fonitro perfformiad gwefannau?',
   useApmCookies: 'Defnyddio cwcis sy’n mesur y broses o fonitro perfformiad gwefannau',
   doNotUseApmCookies: 'Peidio â defnyddio cwcis sy’n mesur y broses o fonitro perfformiad gwefannau',

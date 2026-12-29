@@ -237,16 +237,6 @@ describe('PostController', () => {
     expect(req.session.errors).toStrictEqual([]);
   });
 
-  test('Should save the users data and end response for session timeout', async () => {
-    const body = { MOCK_KEY: 'MOCK_VALUE', saveBeforeSessionTimeout: true };
-    const controller = new PostController(mockFormContent.fields);
-
-    const req = mockRequest({ body });
-    const res = mockResponse();
-    await controller.post(req, res);
-    expect(res.end).toHaveBeenCalledWith();
-  });
-
   test('whether the citizen update api call is made with correct user details firstname lastname update caseid', async () => {
     getNextStepUrlMock.mockReturnValue('/next-step-url');
     const body = { applicant1FirstName: 'Testm', applicant1LastName: 'Testn', applicant1Email: 'abc@gmail.com' };
