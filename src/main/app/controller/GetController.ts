@@ -32,7 +32,6 @@ export class GetController {
     }
 
     const language = this.getPreferredLanguage(req) as Language;
-    const addresses = req.session?.addresses;
 
     const sessionErrors = req.session?.errors || [];
     const FileErrors = req.session?.fileErrors || [];
@@ -59,7 +58,6 @@ export class GetController {
       uploadedDocuments: formatDocuments(req.session?.caseDocuments || [], 'caseDocuments'),
       supportingDocuments: formatDocuments(req.session?.supportingCaseDocuments || [], 'supportingCaseDocuments'),
       otherInformation: formatDocuments(req.session?.otherCaseInformation || [], 'otherCaseInformation'),
-      addresses,
     });
 
     /**
@@ -117,7 +115,6 @@ export class GetController {
       cookieMessage: false,
       FileErrors,
       htmlLang: language,
-      isDraft: req.session?.userCase?.state ? req.session.userCase.state === '' : true,
       checkAnswers: 'check-answers' in req.query,
     };
 

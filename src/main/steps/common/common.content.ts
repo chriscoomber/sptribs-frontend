@@ -1,8 +1,6 @@
 import { capitalize } from 'lodash';
 
 import { CaseWithId } from '../../app/case/case';
-import { Fee } from '../../app/case/definition';
-import { Eligibility } from '../../app/controller/AppRequest';
 import { PageContent, TranslationFn } from '../../app/controller/GetController';
 import { FormFields } from '../../app/form/Form';
 
@@ -31,8 +29,6 @@ const en = {
   ogl: 'All content is available under the <a class="govuk-footer__link" href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" rel="license">Open Government Licence v3.0</a>, except where otherwise stated',
   copyright: '© Crown copyright',
   errorSummaryHeading: 'There is a problem',
-  saveAndSignOut: 'Save and sign out',
-  saveAsDraft: 'Save as draft',
   cancel: 'Cancel',
   signOut: 'Sign out',
   signIn: 'Sign in',
@@ -146,8 +142,6 @@ const cy: typeof en = {
   ogl: 'Mae’r holl gynnwys ar gael o dan <a class="govuk-footer__link" href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" rel="license" >Drwydded Agored y Llywodraeth f3.0</a>, oni nodir fel arall',
   copyright: '© Hawlfraint y Goron',
   errorSummaryHeading: 'Mae yna broblem',
-  saveAndSignOut: 'Cadw ac allgofnodi',
-  saveAsDraft: 'Cadw fel drafft',
   save: 'Cadw',
   signOut: 'Allgofnodi',
   signIn: 'Mewngofnodi',
@@ -234,8 +228,6 @@ export const generatePageContent = ({
   supportingDocuments,
   otherInformation,
   userEmail,
-  addresses = [],
-  fee,
 }: {
   language: Language;
   pageContent?: TranslationFn;
@@ -244,8 +236,6 @@ export const generatePageContent = ({
   supportingDocuments?: any;
   otherInformation?: any;
   userEmail?: string;
-  addresses?: [];
-  fee?: Fee;
 }): PageContent => {
   const commonTranslations: typeof en = language === 'en' ? en : cy;
   const serviceName = getServiceName(commonTranslations);
@@ -259,8 +249,6 @@ export const generatePageContent = ({
     supportingDocuments,
     otherInformation,
     userEmail,
-    addresses,
-    fee,
   };
 
   if (pageContent) {
@@ -297,9 +285,6 @@ export type CommonContent = typeof en & {
   userEmail?: string;
   contactEmail?: string;
   referenceNumber?: string;
-  addresses?: any[];
-  eligibility?: Eligibility;
-  fee?: Fee;
   /**
    * Whether there's a field with `isPageHeading` set. In this case, we should not show the title as a heading.
    * @see https://design-system.service.gov.uk/components/text-input/#if-youre-asking-one-question-on-the-page

@@ -4,39 +4,6 @@ import { Request, Response } from 'express';
 import { ResourceReader } from '../../../modules/resourcereader/ResourceReader';
 import { DASHBOARD_URL, SIGN_IN_URL, SUBJECT_DETAILS } from '../../../steps/urls';
 
-/*** query params for @edgeCaseType */
-const edgeCaseTypeQueryValidations = (req: Request, res: Response, loginURL, SystemContent, ToggleLanguage) => {
-  const dssUpdateURL = config.get('services.dssUpdate.url');
-  if (req.query.hasOwnProperty('edgecaseType')) {
-    /** validation need to be done */
-    const ValidqueryParams: [] = config.get('queryParamsforApp.query');
-    const ValidQueryinConfig = Object.keys(ValidqueryParams).some(item => req.query['edgecaseType'] === item);
-    if (ValidQueryinConfig) {
-      const queryElement: any = req.query['edgecaseType'];
-      const findRespectiveValueToQuery =
-        Object.values(ValidqueryParams)[Object.keys(ValidqueryParams).indexOf(queryElement)];
-      req.session['edgecaseType'] = findRespectiveValueToQuery;
-      res.render('landing.njk', {
-        loginURL,
-        dashboardURL: DASHBOARD_URL,
-        dssUpdateURL,
-        content: SystemContent,
-        ToggleLanguage,
-      });
-    } else {
-      res.render('error.njk');
-    }
-  } else {
-    res.render('landing.njk', {
-      loginURL,
-      dashboardURL: DASHBOARD_URL,
-      dssUpdateURL,
-      content: SystemContent,
-      ToggleLanguage,
-    });
-  }
-};
-
 export const LandingController = (req: Request, res: Response): void => {
   const loginURL = SIGN_IN_URL;
   if (req.session.hasOwnProperty('user')) {
@@ -69,7 +36,13 @@ export const LandingController = (req: Request, res: Response): void => {
         }
       }
 
-      edgeCaseTypeQueryValidations(req, res, loginURL, SystemContent, ToggleLanguage);
+      res.render('landing.njk', {
+        loginURL,
+        dashboardURL: DASHBOARD_URL,
+        dssUpdateURL: config.get('services.dssUpdate.url'),
+        content: SystemContent,
+        ToggleLanguage,
+      });
     } catch (exception) {
       res.render('error');
     }

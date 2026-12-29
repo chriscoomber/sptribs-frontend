@@ -31,6 +31,5 @@ nodejs:
           alias: redis-access-key
         - s2s-case-api-secret
         - app-insights-connection-string
-        - postcode-lookup-token
         - specialTribunals-cic-pcq-token
         - sptribs-frontend-dynatrace-url
