@@ -85,6 +85,8 @@ To add a secret:
 
 In development mode `PropertiesVolume` does not read a mounted volume. It runs `az keyvault secret show --vault-name sptribs-aat` for `idam-ui-secret`, `s2s-case-api-secret`, `postcode-lookup-token` and `specialTribunals-cic-pcq-token`, and writes the values into the same config keys. You need `az login` with read access to that vault and, for AAT, the VPN. These values replace anything set through `IDAM_SECRET`, `SERVICE_AUTH_SECRET` or `PCQ_TOKEN`.
 
+Set `loadSecretsWithAzureCli` to `false` to skip this step and use the configured values, as `yarn start-with-mocks` does. It is `true` by default and has no effect in production mode.
+
 ### Pipeline secrets
 
 `Jenkinsfile_CNP` loads a separate set of secrets from `sptribs-${env}` for the pipeline's own test stages. They do not reach the running pod.
