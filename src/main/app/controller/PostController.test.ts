@@ -2,7 +2,7 @@ import { mockRequest } from '../../../test/unit/utils/mockRequest';
 import { mockResponse } from '../../../test/unit/utils/mockResponse';
 import { FormContent } from '../../app/form/Form';
 import * as steps from '../../steps';
-import { CHECK_YOUR_ANSWERS, CICA_REFERENCE_NUMBER, CONTACT_DETAILS, SUBJECT_CONTACT_DETAILS } from '../../steps/urls'; //TOOK out CONTACT_DETAILS for EMAIL_ADDRESS RB
+import { CHECK_YOUR_ANSWERS, CICA_REFERENCE_NUMBER, SUBJECT_CONTACT_DETAILS } from '../../steps/urls';
 import { CITIZEN_CIC_CREATE_CASE, CITIZEN_CIC_SUBMIT_CASE, CITIZEN_CIC_UPDATE_CASE } from '../case/definition';
 import { isPhoneNoValid } from '../form/validation';
 
@@ -52,7 +52,7 @@ describe('PostController', () => {
       MOCK_KEY: 'MOCK_VALUE',
     };
 
-    const req = mockRequest({ body, path: CONTACT_DETAILS });
+    const req = mockRequest({ body, path: CICA_REFERENCE_NUMBER });
     (req.locals.api.triggerEvent as jest.Mock).mockResolvedValueOnce(expectedUserCase);
     const res = mockResponse();
     await controller.post(req, res);
@@ -84,7 +84,7 @@ describe('PostController', () => {
       representation: 'Yes',
     };
 
-    const req = mockRequest({ body, path: CONTACT_DETAILS });
+    const req = mockRequest({ body, path: CICA_REFERENCE_NUMBER });
     (req.locals.api.triggerEvent as jest.Mock).mockResolvedValueOnce(expectedUserCase);
     const res = mockResponse();
     await controller.post(req, res);
@@ -193,28 +193,6 @@ describe('PostController', () => {
     expect(req.session.userCase).toEqual(expectedUserCase);
   });
 
-  it('saves and signs out even if there are errors', async () => {
-    const body = { MOCK_KEY: 'MOCK_VALUE', saveAndSignOut: true };
-    const controller = new PostController(mockFormContent.fields);
-    const req = mockRequest({ body, session: { user: { email: 'test@example.com' } } });
-    const res = mockResponse();
-    await controller.post(req, res);
-
-    expect(res.redirect).toHaveBeenCalledWith('/save-and-sign-out#');
-  });
-
-  it('saves and signs out even if was an error saving data', async () => {
-    const body = { MOCK_KEY: 'MOCK_VALUE', saveAndSignOut: true };
-    const controller = new PostController(mockFormContent.fields);
-
-    const req = mockRequest({ body, session: { user: { email: 'test@example.com' } } });
-    (req.locals.api.triggerEvent as jest.Mock).mockRejectedValue('Error saving');
-    const res = mockResponse();
-    await controller.post(req, res);
-
-    expect(res.redirect).toHaveBeenCalledWith('/save-and-sign-out#');
-  });
-
   it('when user clicks on cancel button response should be redirected to UK GOV Home page', async () => {
     const body = { MOCK_KEY: 'MOCK_VALUE', cancel: true };
     const controller = new PostController(mockFormContent.fields);
@@ -292,23 +270,6 @@ describe('PostController', () => {
     expect(req.session.errors).toStrictEqual([]);
   });
 
-  test('whether NO calls are made to server when valid input data is given', async () => {
-    getNextStepUrlMock.mockReturnValue('/next-step-url');
-    const body = {
-      id: '',
-      state: 'Holding',
-    };
-    const controller = new PostController(mockFormContent.fields);
-
-    const req = mockRequest({ body, session: { user: { email: 'test@example.com' }, userCase: {} } });
-    const res = mockResponse();
-    req.originalUrl = '/citizen-home';
-
-    await controller.post(req, res);
-    expect(req.session.userCase.id).toEqual('');
-    expect(req.session.userCase.state).toEqual('Holding');
-  });
-
   // eslint-disable-next-line jest/expect-expect
   test('whether the CREATE CASE method is called when valid input data is given', async () => {
     getNextStepUrlMock.mockReturnValue('/next-step-url');
@@ -324,7 +285,6 @@ describe('PostController', () => {
 
     const req = mockRequest({ body, session: { user: { email: 'test@example.com' }, userCase: {} } });
     const res = mockResponse();
-    req.originalUrl = '/full-name';
 
     await controller.post(req, res);
     expect(req.session.userCase.id).toEqual('');
@@ -355,7 +315,6 @@ describe('PostController', () => {
 
   describe('getEventName', () => {
     const subjectContactDetailsUrl = '/subject-contact-details';
-    const contactDetailsUrl = '/contact-details';
     const checkYourAnswersUrl = '/check-your-answers';
 
     test('should return CITIZEN_CREATE when path starts with SUBJECT_CONTACT_DETAILS and isBlank returns true', () => {
@@ -365,15 +324,6 @@ describe('PostController', () => {
       const eventName = controller.getEventName(req);
 
       expect(eventName).toEqual(CITIZEN_CIC_CREATE_CASE);
-    });
-
-    test('should return CITIZEN_UPDATE when path is CONTACT_DETAILS', () => {
-      const req = { path: contactDetailsUrl } as AppRequest;
-      const controller = new PostController(mockFormContent.fields);
-
-      const eventName = controller.getEventName(req);
-
-      expect(eventName).toEqual(CITIZEN_CIC_UPDATE_CASE);
     });
 
     test('should return CITIZEN_UPDATE when path is CICA_REFERENCE_NUMBER', () => {

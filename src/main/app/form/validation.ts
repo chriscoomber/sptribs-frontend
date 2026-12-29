@@ -33,9 +33,6 @@ export const enum ValidationError {
   INVALID_YEAR = 'invalidYear',
   INVALID_DATE_IN_FUTURE = 'invalidDateInFuture',
   INVALID_DATE_OBSOLETE = 'invalidDateObsolete',
-  LESS_THAN_A_YEAR = 'lessThanAYear',
-  INVALID_DATE_OVER_18 = 'invalidDateOver18',
-  INVALID_USED_EXAMPLE = 'invalidUsedExample',
   CONTAINS_INVALID_CHARACTERS = 'containsInvalidCharacters',
 }
 
@@ -89,18 +86,6 @@ export const normaliseCCDReferenceNumber = (value: string): string => value.repl
 export const isCCDReferenceNumberAcceptable: Validator = value => {
   if (typeof value !== 'string' || !/^\d{16}$/.test(normaliseCCDReferenceNumber(value))) {
     return ValidationError.INVALID;
-  }
-};
-
-export const atLeastOneFieldIsChecked: Validator = fields => {
-  if (!fields || !Array.isArray(fields) || fields.length === 0) {
-    return ValidationError.REQUIRED;
-  }
-};
-
-export const doesArrayHaveValues: Validator = value => {
-  if (!value || !Array.isArray(value) || value.length === 0) {
-    return ValidationError.REQUIRED;
   }
 };
 
@@ -206,49 +191,6 @@ export const isObsoleteDate: DateValidator = date => {
   }
 };
 
-export const isLessThanAYear: DateValidator = date => {
-  if (!date) {
-    return;
-  }
-
-  const enteredDate = new Date(+date.year, +date.month - 1, +date.day);
-  const oneYearAgo = new Date();
-  oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
-  if (!(enteredDate < oneYearAgo)) {
-    return { errorType: ValidationError.LESS_THAN_A_YEAR, subitemNames: ['day', 'month', 'year'] };
-  }
-};
-
-export const isMoreThan18Years: DateValidator = date => {
-  if (!date) {
-    return;
-  }
-
-  const enteredDate = new Date(+date.year, +date.month - 1, +date.day);
-  const eighteenYearAgo = new Date();
-  eighteenYearAgo.setFullYear(eighteenYearAgo.getFullYear() - 18);
-  if (enteredDate < eighteenYearAgo) {
-    return { errorType: ValidationError.INVALID_DATE_OVER_18, subitemNames: ['day', 'month', 'year'] };
-  }
-};
-
-export const isInvalidHelpWithFeesRef: Validator = value => {
-  const fieldNotFilledIn = isFieldFilledIn(value);
-  if (fieldNotFilledIn) {
-    return fieldNotFilledIn;
-  }
-
-  if (typeof value === 'string') {
-    if (!value.match(/^HWF-[A-Z0-9]{3}-[A-Z0-9]{3}$/i)) {
-      return ValidationError.INVALID;
-    }
-
-    if (value.toUpperCase() === 'HWF-A1B-23C') {
-      return ValidationError.INVALID_USED_EXAMPLE;
-    }
-  }
-};
-
 export const isInvalidPostcode: Validator = value => {
   const fieldNotFilledIn = isFieldFilledIn(value);
   if (fieldNotFilledIn) {
@@ -274,36 +216,6 @@ export const isEmailValid: Validator = value => {
   }
 
   if (!isValidEmail(value as string)) {
-    return ValidationError.INVALID;
-  }
-};
-
-export const isFieldLetters: Validator = value => {
-  if (!(value as string).match(/^[\p{Script=Latin}'’\-\s]*$/gu)) {
-    return ValidationError.INVALID;
-  }
-};
-
-export const isValidCaseReference: Validator = value => {
-  if (!(value as string).match(/^\d{16}$/) && !(value as string).match(/^\d{4}-\d{4}-\d{4}-\d{4}$/)) {
-    return ValidationError.INVALID;
-  }
-};
-
-export const isValidAccessCode: Validator = value => {
-  if ((value as string).trim().length !== 8) {
-    return ValidationError.INVALID;
-  }
-};
-
-export const isAddressSelected: Validator = value => {
-  if ((value as string)?.trim() === '-1') {
-    return ValidationError.NOT_SELECTED;
-  }
-};
-
-export const isTextAreaValid: Validator = value => {
-  if (value && (value as string).trim?.().length > 500) {
     return ValidationError.INVALID;
   }
 };

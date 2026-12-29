@@ -44,6 +44,11 @@ const submittedWithoutRepresentative = {
   dssCaseDataLanguagePreference: 'ENGLISH',
 };
 
+test('opens the start page from an old link', async ({ page }) => {
+  await page.goto('/?edgecaseType=CIC');
+  await expect(page.locator('main a[href="/login"]')).toBeVisible();
+});
+
 test('submits an appeal without a representative', async ({ page }) => {
   const appeal = newAppeal();
   await startAppeal(page);

@@ -1,77 +1,15 @@
 import * as fs from 'fs';
 
-import { Case, CaseWithId } from '../app/case/case';
+import { Case } from '../app/case/case';
 import { AppRequest } from '../app/controller/AppRequest';
 import { TranslationFn } from '../app/controller/GetController';
-import { Form, FormContent } from '../app/form/Form';
+import { FormContent } from '../app/form/Form';
 
 import { Step } from './constants';
 import { edgecaseSequence } from './edge-case/edgecaseSequence';
-import { CHECK_YOUR_ANSWERS, EDGE_CASE_URL, SUBJECT_DETAILS } from './urls';
-
-const stepForms: Record<string, Form> = {};
-
-[edgecaseSequence].forEach((sequence: Step[], i: number) => {
-  const dir = __dirname + (i === 0 ? '/edge-case' : '');
-  for (const step of sequence) {
-    const stepContentFile = `${dir}${step.url}/content.ts`;
-    if (fs.existsSync(stepContentFile)) {
-      const content: { form: FormContent } = require(stepContentFile);
-
-      if (content.form) {
-        // FIXME: this cast to `any` is clearly a bad idea, but this code is currently unused
-        // Either delete this code or handle the case where `fields` is a function.
-        stepForms[step.url] = new Form(content.form.fields as any);
-      }
-    }
-  }
-});
-
-const getNextIncompleteStep = (
-  data: CaseWithId,
-  step: Step,
-  sequence: Step[],
-  removeExcluded = false,
-  checkedSteps: Step[] = []
-): string => {
-  const stepForm = stepForms[step.url];
-  // if this step has a form
-  if (stepForm !== undefined) {
-    // and that form has errors
-    // if (!stepForm.isComplete(data) || stepForm.getErrors(data).length > 0)
-    if (!stepForm.isComplete(data)) {
-      // go to that step
-      return removeExcluded && checkedSteps.length && step.excludeFromContinueApplication
-        ? checkedSteps[checkedSteps.length - 1].url
-        : step.url;
-    } else {
-      // if there are no errors go to the next page and work out what to do
-      const nextStepUrl = step.getNextStep(data);
-      const nextStep = sequence.find(s => s.url === nextStepUrl);
-
-      return nextStep
-        ? getNextIncompleteStep(data, nextStep, sequence, removeExcluded, checkedSteps.concat(step))
-        : SUBJECT_DETAILS;
-    }
-  }
-
-  // if the page has no form then ask it where to go
-  return step.getNextStep(data);
-};
-
-export const getNextIncompleteStepUrl = (req: AppRequest): string => {
-  const { queryString } = getPathAndQueryString(req);
-  const sequence = getUserSequence();
-  const url = getNextIncompleteStep(req.session.userCase, sequence[0], sequence, true);
-
-  return `${url}${queryString}`;
-};
+import { CHECK_YOUR_ANSWERS, SUBJECT_DETAILS } from './urls';
 
 export const getNextStepUrl = (req: AppRequest, data: Partial<Case>): string => {
-  //eslint-disable-next-line @typescript-eslint/no-explicit-any
-  if ((req.body as any).saveAsDraft) {
-    return SUBJECT_DETAILS;
-  }
   const currentStepIndex = edgecaseSequence.findIndex(s => s.url === req.path);
   if (currentStepIndex === -1) {
     return SUBJECT_DETAILS;
@@ -88,16 +26,6 @@ export const getNextStepUrl = (req: AppRequest, data: Partial<Case>): string => 
   }
 
   return currentStep.getNextStep(data);
-};
-
-const getPathAndQueryString = (req: AppRequest): { path: string; queryString: string } => {
-  const [path, searchParams] = req.originalUrl.split('?');
-  const queryString = searchParams ? `?${searchParams}` : '';
-  return { path, queryString };
-};
-
-const getUserSequence = () => {
-  return edgecaseSequence;
 };
 
 const getStepFiles = (stepDir: string) => {
@@ -128,6 +56,6 @@ const getStepsWithContent = (sequence: Step[], subDir = ''): StepWithContent[] =
   return results;
 };
 
-export const stepsWithContentEdgecase = getStepsWithContent(edgecaseSequence, EDGE_CASE_URL);
+export const stepsWithContentEdgecase = getStepsWithContent(edgecaseSequence, '/edge-case');
 
 export const stepsWithContent = [...stepsWithContentEdgecase];

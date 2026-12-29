@@ -79,7 +79,7 @@ This runs the real app in development mode with every back-end service replaced 
 | "Case not found" | Look up any other 16-digit number |
 | What the app sent to CCD and CDAM | `GET http://localhost:4100/__mock/calls`, or `/__mock/cases` for the resulting cases. `POST /__mock/reset` clears both |
 
-Set `PORT` or `MOCK_PORT` to change the ports. The mocks are written from this app's code and docs, so they do not replace testing against the real services. Address lookup is not mocked.
+Set `PORT` or `MOCK_PORT` to change the ports. The mocks are written from this app's code and docs, so they do not replace testing against the real services.
 
 The command sets `loadSecretsWithAzureCli` to `false`, so nothing is read from Key Vault, and uses dummy secrets instead.
 

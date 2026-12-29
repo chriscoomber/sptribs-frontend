@@ -16,6 +16,5 @@ nodejs:
         - idam-systemupdate-username
         - idam-systemupdate-password
         - s2s-case-api-secret
-        - postcode-lookup-token
         - specialTribunals-cic-pcq-token
         - sptribs-frontend-dynatrace-url
