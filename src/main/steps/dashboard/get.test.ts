@@ -135,6 +135,7 @@ describe('DashboardGetController', () => {
     });
 
     req.locals.api.getDocumentsByCaseId = jest.fn().mockResolvedValue({
+      cicaCaseResponse: { id: '123', state: State.Submitted, data: {} },
       documentResponse: {},
     });
 

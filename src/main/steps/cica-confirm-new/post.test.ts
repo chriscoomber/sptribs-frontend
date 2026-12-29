@@ -45,7 +45,7 @@ describe('CicaConfirmNewPostController', () => {
     expect(res.redirect).toHaveBeenCalledWith(SUBJECT_DETAILS + '#');
   });
 
-  test('should redirect to lookup and forget the reference when NO selected', async () => {
+  test('should redirect to lookup and clear dashboard session when NO selected', async () => {
     req.body = { startNewAppeal: YesOrNo.NO };
     req.session.dashboardCase = { ccdReferenceNumber: '1234567890123456' };
 

@@ -79,18 +79,17 @@ export default class DashboardGetController extends GetController {
       }
 
       telemetryContext.upstreamStartedAt = Date.now();
-      const dashboardResponse = await req.locals.api.getDocumentsByCaseId(caseId, postcode);
+      const { cicaCaseResponse, documentResponse } = await req.locals.api.getDocumentsByCaseId(caseId, postcode);
       telemetryContext.upstreamDurationMs = Date.now() - telemetryContext.upstreamStartedAt;
 
       const documents = buildDashboardDocuments(
-        dashboardResponse?.documentResponse?.latestCaseBundleDocuments,
-        dashboardResponse?.documentResponse?.contactPartiesDocuments,
-        dashboardResponse?.documentResponse?.orderAndDecisionDocuments
+        documentResponse.latestCaseBundleDocuments,
+        documentResponse.contactPartiesDocuments,
+        documentResponse.orderAndDecisionDocuments
       );
       setDocumentLocals(res, documents);
-      const dashboardCase = dashboardResponse?.cicaCaseResponse;
-      res.locals.caseNumber = (dashboardCase?.id ?? caseId).toString().replace('-', '');
-      res.locals.userFullName = dashboardCase && fromApiFormat(dashboardCase.data).subjectFullName;
+      res.locals.caseNumber = cicaCaseResponse.id.replace('-', '');
+      res.locals.userFullName = fromApiFormat(cicaCaseResponse.data).subjectFullName;
 
       const renderStartedAt = Date.now();
       await super.get(req, res);

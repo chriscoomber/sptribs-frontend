@@ -16,7 +16,7 @@ describe('PostController', () => {
     getNextStepUrlMock.mockClear();
   });
 
-  const mockFormContent = {
+  const mockFormContent: FormContent = {
     fields: {
       MOCK_KEY: {},
       representation: {},
@@ -28,19 +28,19 @@ describe('PostController', () => {
       applicant1LastName: {},
       applicant1Email: {},
     },
-  } as unknown as FormContent;
+  };
 
   test('Should redirect back to the current page with the form data on errors', async () => {
     const errors = [{ propertyName: 'applicant1PhoneNumber', errorType: 'invalid' }];
     const body = { applicant1PhoneNumber: 'invalid phone number' };
-    const mockPhoneNumberFormContent = {
+    const mockPhoneNumberFormContent: FormContent = {
       fields: {
         applicant1PhoneNumber: {
           type: 'tel',
           validator: isPhoneNoValid,
         },
       },
-    } as unknown as FormContent;
+    };
     const controller = new PostController(mockPhoneNumberFormContent.fields);
 
     const req = mockRequest({ body });

@@ -68,6 +68,7 @@ export default class CCDLookupPostController extends PostController<AnyObject> {
     try {
       await req.locals.api.checkCaseAccess(ccdReference);
 
+      // Access granted (200 OK)
       req.session.dashboardCase = { id: ccdReference, ccdReferenceNumber: ccdReference };
 
       const durationMs = Date.now() - startedAt;

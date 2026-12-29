@@ -30,7 +30,7 @@ export default class CicaConfirmNewPostController extends PostController<AnyObje
       startNewAppeal(req);
       return this.redirect(req, res, SUBJECT_DETAILS);
     } else {
-      // User wants to re-enter their CCD reference - forget it and go back
+      // User wants to re-enter their CCD reference - clear dashboard session and go back
       req.session.dashboardCase = undefined;
       return this.redirect(req, res, CICA_LOOKUP);
     }
