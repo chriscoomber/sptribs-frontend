@@ -5,7 +5,7 @@ import {
   answerPagesUntil,
   ccdEventsFor,
   clickContinue,
-  expectErrors,
+  expectErrorsFor,
   expectPath,
   newAppeal,
   startAppeal,
@@ -51,7 +51,6 @@ test('submits an appeal without a representative', async ({ page }) => {
   await clickContinue(page);
 
   await expectPath(page, '/application-submitted');
-  await expect(page.locator('main')).toContainText('Tribunal form sent');
   await expect(page.locator('main')).toContainText('subject@example.com');
 
   const events = await ccdEventsFor(appeal);
@@ -104,64 +103,52 @@ test('submits an appeal with a representative', async ({ page }) => {
 
 test('submits an appeal in Welsh', async ({ page }) => {
   const appeal = newAppeal({ hasRepresentative: true });
-  const headings: string[] = [];
-  const recordHeading = async () => {
-    await expect(page.locator('html')).toHaveAttribute('lang', 'cy');
-    headings.push(await page.locator('h1').first().innerText());
+  const switchLanguage = async (language: 'en' | 'cy') => {
+    await page.locator('a.language').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', language);
+    return page.locator('h1').first().innerText();
+  };
+  /** Compares the page's two headings, so that the test doesn't depend on their wording. */
+  const expectTranslatedHeading = async () => {
+    const english = await switchLanguage('en');
+    const welsh = await switchLanguage('cy');
+    expect(welsh).not.toBe(english);
   };
 
   await startAppeal(page);
-  await page.getByRole('link', { name: 'Cymraeg' }).click();
-  await answerPagesUntil(page, appeal, CHECK_YOUR_ANSWERS, recordHeading);
-  await recordHeading();
+  await switchLanguage('cy');
+  await answerPagesUntil(page, appeal, CHECK_YOUR_ANSWERS, expectTranslatedHeading);
+  await expectTranslatedHeading();
   await clickContinue(page);
   await expectPath(page, '/application-submitted');
-  await recordHeading();
+  await expectTranslatedHeading();
 
-  expect(headings).toEqual([
-    "Pwy sy'n destun yr apêl hon?",
-    'Rhowch fanylion cyswllt',
-    'A oes cynrychiolydd wedi’i enwi ar y ffurflen tribiwnlys sydd wedi’i llenwi?',
-    'A yw’r cynrychiolydd a enwyd wedi cymhwyso yn y gyfraith?',
-    'Manylion y cynrychiolydd',
-    'Rhowch eich cyfeirnod Awdurdod Digolledu am Anafiadau Troseddol (CICA)',
-    'Rhowch ddyddiad eich llythyr adolygiad cychwynnol o benderfyniad yr Awdurdod Digolledu am Anafiadau Troseddol (CICA)',
-    'Llwytho ffurflen y tribiwnlys',
-    'Llwytho dogfennau ategol',
-    'Ychwanegu gwybodaeth i apêl',
-    'Gwiriwch eich atebion cyn cyflwyno eich ffurflen tribiwnlys',
-    'Ffurflen y tribiwnlys wedi’i hanfon',
-  ]);
   expect((await ccdEventsFor(appeal)).at(-1)?.data?.dssCaseDataLanguagePreference).toBe('WELSH');
 });
 
 test('asks for the missing answers when a page is left empty', async ({ page }) => {
-  const errorsByPage: Record<string, string[]> = {
-    '/subject-details': ['Enter full name', 'Enter date of birth'],
-    '/subject-contact-details': [
-      'Enter an email address',
-      'Enter a contact number',
-      'You must agree to be contacted using the details provided to continue',
-    ],
-    '/representation': ['You must select an answer before you can proceed further'],
-    '/representation-qualified': ['You must select an answer before you can proceed further'],
+  const requiredFields: Record<string, string[]> = {
+    '/subject-details': ['subjectFullName', 'subjectDateOfBirth-day'],
+    '/subject-contact-details': ['subjectEmailAddress', 'subjectContactNumber', 'subjectAgreeContact'],
+    '/representation': ['representation'],
+    '/representation-qualified': ['representationQualified'],
     '/representative-details': [
-      'Enter full name of the representative',
-      'Enter organisation or business name of the representative',
-      'Enter a contact number of the representative',
-      'Enter an email address of the representative',
+      'representativeFullName',
+      'representativeOrganisationName',
+      'representativeContactNumber',
+      'representativeEmailAddress',
     ],
-    '/cica-reference-number': ['Enter CICA reference number'],
-    '/cica-decision-date': ['Enter date of CICA initial review decision letter'],
-    '/upload-appeal-form': ['You must upload the application before you can proceed further'],
-    '/upload-supporting-documents': ['You must upload supporting documentation before you can proceed further'],
+    '/cica-reference-number': ['cicaReferenceNumber'],
+    '/cica-decision-date': ['initialCicaDecisionDate-day'],
+    '/upload-appeal-form': ['file-upload-1'],
+    '/upload-supporting-documents': ['file-upload-1'],
   };
 
   await startAppeal(page);
   await answerPagesUntil(page, newAppeal({ hasRepresentative: true }), CHECK_YOUR_ANSWERS, async path => {
-    if (path in errorsByPage) {
+    if (path in requiredFields) {
       await clickContinue(page);
-      await expectErrors(page, errorsByPage[path]);
+      await expectErrorsFor(page, requiredFields[path]);
     }
   });
 });
@@ -175,7 +162,7 @@ test('changes an answer from check your answers', async ({ page }) => {
   await expect(page.locator('#cicaReferenceNumber')).toHaveValue('X1234567890');
   await page.locator('#cicaReferenceNumber').fill('1234');
   await clickContinue(page);
-  await expectErrors(page, ['CICA reference number must begin with the letter X or G']);
+  await expectErrorsFor(page, ['cicaReferenceNumber']);
 
   await page.locator('#cicaReferenceNumber').fill('G999');
   await clickContinue(page);

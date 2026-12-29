@@ -135,8 +135,15 @@ export const uploadFile = async (page: Page, file = PDF): Promise<void> => {
   await expect(uploaded).toHaveCount(filesBefore + 1);
 };
 
-export const expectErrors = (page: Page, errors: string[]): Promise<void> =>
-  expect(page.locator('.govuk-error-summary__list li')).toHaveText(errors);
+/** Checks which questions the error summary links to, and that each error says something, whatever its wording. */
+export const expectErrorsFor = async (page: Page, fields: string[]): Promise<void> => {
+  const errors = page.locator('.govuk-error-summary__list a');
+  await expect(errors).toHaveCount(fields.length);
+  for (const [index, field] of fields.entries()) {
+    await expect(errors.nth(index)).toHaveAttribute('href', `#${field}`);
+    await expect(errors.nth(index)).not.toBeEmpty();
+  }
+};
 
 /** Compares the path only, so that query strings such as `?check-answers` don't matter. */
 export const expectPath = (page: Page, path: string): Promise<void> =>

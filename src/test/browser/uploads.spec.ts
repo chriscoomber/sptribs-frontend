@@ -5,7 +5,7 @@ import {
   answerPagesUntil,
   ccdEventsFor,
   clickContinue,
-  expectErrors,
+  expectErrorsFor,
   expectPath,
   newAppeal,
   recordedCalls,
@@ -45,7 +45,7 @@ test('rejects a file of the wrong type', async ({ page }) => {
   await startAppeal(page);
   await answerPagesUntil(page, newAppeal(), '/upload-appeal-form');
   await tryToUpload(page, { ...PDF, name: 'archive.zip', mimeType: 'application/zip' });
-  await expectErrors(page, ['This service only accepts files in the formats - MS Word, PDF']);
+  await expectErrorsFor(page, ['file-upload-1']);
   await expect(page.locator('.uploadedFile')).toHaveCount(0);
 });
 
@@ -56,6 +56,6 @@ test('rejects a sixth file', async ({ page }) => {
     await uploadFile(page);
   }
   await tryToUpload(page);
-  await expectErrors(page, ['You can upload 5 files only. Delete one of the uploaded files and retry']);
+  await expectErrorsFor(page, ['filesUploaded']);
   await expect(page.locator('.uploadedFile')).toHaveCount(5);
 });

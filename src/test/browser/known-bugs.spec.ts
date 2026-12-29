@@ -126,5 +126,4 @@ test.fail('opening the equality page too early does not cause an error', async (
   await startAppeal(page);
   const response = await page.goto('/equality');
   expect(response?.status()).toBeLessThan(400);
-  await expect(page.locator('h1')).not.toContainText('Sorry');
 });

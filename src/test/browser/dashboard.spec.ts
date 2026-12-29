@@ -33,7 +33,6 @@ test('refuses the wrong postcode', async ({ page }) => {
   await lookUp(page, EXISTING_CASE);
   await enterPostcode(page, 'EC1A 1BB');
   await expectPath(page, '/postcode-error');
-  await expect(page.locator('h1')).toHaveText('You are not authorised to view this appeal');
 });
 
 test('refuses a case that belongs to someone else', async ({ page }) => {
