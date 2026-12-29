@@ -1,6 +1,8 @@
 security:
   referrerPolicy: 'origin'
 port: 4000
+# Development mode only: fetch secrets from the AAT Key Vault with the Azure CLI at start-up
+loadSecretsWithAzureCli: true
 timeout: 200000
 uploadTimeout: 60000
 services:

@@ -19,3 +19,20 @@ jobs:
       - run: yarn --version
       - run: yarn install
       - run: yarn cichecks
+
+  browser-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+      - run: yarn install
+      - run: yarn playwright install --with-deps chromium
+      - run: yarn test:browser
+
+  wording-approved:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: bin/check-wording.sh
