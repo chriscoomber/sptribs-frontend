@@ -19,7 +19,7 @@ export class PropertiesVolume {
       this.setSecret('secrets.sptribs.postcode-lookup-token', 'services.postcodeLookup.token');
       this.setSecret('secrets.sptribs.specialTribunals-cic-pcq-token', 'services.equalityAndDiversity.tokenKey');
       this.setSecret('secrets.sptribs.sptribs-frontend-dynatrace-url', 'dynatrace.dynatraceUrl');
-    } else {
+    } else if (config.get('loadSecretsWithAzureCli')) {
       this.setLocalSecret('idam-ui-secret', 'services.idam.clientSecret');
       this.setLocalSecret('s2s-case-api-secret', 'services.authProvider.secret');
       this.setLocalSecret('postcode-lookup-token', 'services.postcodeLookup.token');

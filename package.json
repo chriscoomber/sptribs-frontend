@@ -11,6 +11,7 @@
     "start:dev": "NODE_ENV=development yarn start:watch",
     "start:docker": "NODE_ENV=docker yarn start:watch",
     "start:debug": "nodemon --config nodemon.express.json",
+    "start-with-mocks": "yarn build && ts-node --transpile-only src/test/local/start.ts",
     "start:watch": "concurrently --handle-input \"nodemon --config nodemon.express.json\" \"nodemon --config nodemon.assets.json\"",
     "lint": "tsc --noEmit -p tsconfig.eslint.json && eslint . --ext .js,.ts",
     "build": "webpack --config webpack.config.js",

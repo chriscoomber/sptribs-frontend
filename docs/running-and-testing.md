@@ -64,6 +64,25 @@ yarn start:dev
 
 To test against a `sptribs-case-api` pull request, use that pull request's preview hosts instead.
 
+### With mock services (no VPN)
+
+```bash
+yarn start-with-mocks
+```
+
+This runs the real app in development mode with every back-end service replaced by an in-memory mock (`src/test/local`). It needs no VPN, Azure sign-in or Docker. It builds the front-end assets first. Sign-in is automatic, and PCQ returns straight to the app.
+
+| To see | Do this |
+|---|---|
+| The dashboard | Look up `1111 2222 3333 4444`, postcode `SW1H 9AJ`. Any other postcode is rejected |
+| "Not authorised" | Look up `4444 3333 2222 1111` |
+| "Case not found" | Look up any other 16-digit number |
+| What the app sent to CCD and CDAM | `GET http://localhost:4100/__mock/calls`, or `/__mock/cases` for the resulting cases. `POST /__mock/reset` clears both |
+
+Set `PORT` or `MOCK_PORT` to change the ports. The mocks are written from this app's code and docs, so they do not replace testing against the real services. Address lookup is not mocked.
+
+The command sets `loadSecretsWithAzureCli` to `false`, so nothing is read from Key Vault, and uses dummy secrets instead.
+
 ### With Docker
 
 ```bash
