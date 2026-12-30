@@ -21,4 +21,9 @@
   margin-bottom: 50px;
   margin-top: 16px;
   padding: 20px;
+
+  // The same as the GOV.UK notification banner
+  &:focus {
+    outline: $govuk-focus-width solid govuk-functional-colour(focus);
+  }
 }
