@@ -15,6 +15,7 @@ import CCDLookupPostController from './steps/cica-lookup/post';
 import PostcodeVerificationGetController from './steps/cica-postcode-verification/get';
 import PostcodeVerificationPostController from './steps/cica-postcode-verification/post';
 import { ContactUsGetController } from './steps/contact-us/get';
+import { CookiesGetController } from './steps/cookies/get';
 import DocumentDownloadController from './steps/dashboard/download';
 import DashboardGetController from './steps/dashboard/get';
 import { ErrorController } from './steps/error/error.controller';
@@ -28,6 +29,7 @@ import {
   CICA_LOOKUP,
   CICA_POSTCODE_VERIFICATION,
   CONTACT_US,
+  COOKIES,
   CSRF_TOKEN_ERROR_URL,
   DASHBOARD_URL,
   DOCUMENT_DOWNLOAD_URL,
@@ -65,6 +67,7 @@ export class Routes {
     app.get(TERMS_AND_CONDITIONS, errorHandler(new TermsAndConditionsGetController().get));
     app.get(ACCESSIBILITY_STATEMENT, errorHandler(new AccessibilityStatementGetController().get));
     app.get(CONTACT_US, errorHandler(new ContactUsGetController().get));
+    app.get(COOKIES, errorHandler(new CookiesGetController().get));
     app.get(DASHBOARD_URL, errorHandler(new DashboardGetController().get));
     app.get(DOCUMENT_DOWNLOAD_URL, errorHandler(new DocumentDownloadController().get));
     app.get(CICA_LOOKUP, errorHandler(new CCDLookupGetController().get));

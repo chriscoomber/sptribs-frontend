@@ -4,8 +4,8 @@
 {% extends "common/page.njk" %}
 
 {% block page_content %}
-{% if cookieMessage == true%}
-  <div class="cookie-preference-success-s" style="display: block;">
+  {# Without JavaScript the page reloads with this showing. Otherwise assets/js/cookie.ts shows it. #}
+  <div class="cookie-preference-success"{% if not isCookiesSaved %} hidden{% endif %}>
     <div class="success-message" aria-labelledby="success-title" role="alert" tabindex="-1">
       <h2 class="govuk-heading-m">
         {{ cookiesSaved }}
@@ -16,7 +16,6 @@
       <a class="govuk-link" href="/">{{ goToHomepage }}</a>
     </div>
   </div>
-{%endif%}
 
   <section>
     <h1 class="govuk-heading-l">{{ title }}</h1>

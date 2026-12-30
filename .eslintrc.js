@@ -88,7 +88,7 @@ module.exports = {
         'src/main/steps/ccd-not-authorised/content.test.ts',
         'src/main/steps/cica-confirm-new/content.test.ts',
         'src/main/steps/cica-lookup/content.test.ts',
-        'src/main/steps/edge-case/cookies/content.test.ts',
+        'src/main/steps/cookies/content.test.ts',
         'src/main/steps/edge-case/subject-contact-details/content.test.ts',
         'src/main/steps/edge-case/upload-appeal-form/content.test.ts',
         'src/main/steps/edge-case/upload-other-information/content.test.ts',
