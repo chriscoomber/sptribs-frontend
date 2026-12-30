@@ -3,6 +3,7 @@ import customParseFormat from 'dayjs/plugin/customParseFormat';
 import { validate as isValidEmail } from 'email-validator';
 import { isEmpty } from 'lodash';
 
+import { ErrorCode } from '../../journey/error-codes';
 import { CaseDate } from '../case/case';
 
 import { FormError } from './Form';
@@ -16,25 +17,6 @@ dayjs.extend(customParseFormat);
 export type Validator = (value: unknown) => void | string | FormError | Omit<FormError, 'propertyName'>;
 
 export type DateValidator = (caseDate: CaseDate | undefined) => void | Omit<FormError, 'propertyName'>;
-
-export const enum ValidationError {
-  REQUIRED = 'required',
-  NOT_SELECTED = 'notSelected',
-  INVALID = 'invalid',
-  CONTAINS_MARKDOWN_LINK = 'containsMarkdownLink',
-  INCOMPLETE_DAY_AND_MONTH = 'incompleteDayAndMonth',
-  INCOMPLETE_DAY_AND_YEAR = 'incompleteDayAndYear',
-  INCOMPLETE_MONTH_AND_YEAR = 'incompleteMonthAndYear',
-  INCOMPLETE_DAY = 'incompleteDay',
-  INCOMPLETE_MONTH = 'incompleteMonth',
-  INCOMPLETE_YEAR = 'incompleteYear',
-  INVALID_DAY = 'invalidDay',
-  INVALID_MONTH = 'invalidMonth',
-  INVALID_YEAR = 'invalidYear',
-  INVALID_DATE_IN_FUTURE = 'invalidDateInFuture',
-  INVALID_DATE_OBSOLETE = 'invalidDateObsolete',
-  CONTAINS_INVALID_CHARACTERS = 'containsInvalidCharacters',
-}
 
 /** `parseInt` and `+` are both overly permissive in different ways. Check both. */
 const parseSmallInteger = (value: string): number | undefined => {
@@ -54,7 +36,7 @@ const isLeapYear = (year: number): boolean => {
 
 export const isFieldFilledIn: Validator = value => {
   if (!value || typeof value !== 'string' || value.trim().length === 0) {
-    return ValidationError.REQUIRED;
+    return ErrorCode.REQUIRED;
   }
 };
 
@@ -77,7 +59,7 @@ export const isFileNameValid = (filename: string | undefined): filename is strin
 export const isCICAReferenceNumberAcceptable: Validator = value => {
   const allowedFirstCharacters = ['G', 'X', 'g', 'x'];
   if (value && !allowedFirstCharacters.includes(value[0])) {
-    return ValidationError.INVALID;
+    return ErrorCode.INVALID;
   }
 };
 
@@ -85,25 +67,25 @@ export const normaliseCCDReferenceNumber = (value: string): string => value.repl
 
 export const isCCDReferenceNumberAcceptable: Validator = value => {
   if (typeof value !== 'string' || !/^\d{16}$/.test(normaliseCCDReferenceNumber(value))) {
-    return ValidationError.INVALID;
+    return ErrorCode.INVALID;
   }
 };
 
 export const isDateInputNotFilled: DateValidator = date => {
   if (!date || (isEmpty(date.day) && isEmpty(date.month) && isEmpty(date.year))) {
-    return { errorType: ValidationError.REQUIRED, subitemNames: ['day', 'month', 'year'] };
+    return { errorType: ErrorCode.REQUIRED, subitemNames: ['day', 'month', 'year'] };
   } else if (isEmpty(date.day) && isEmpty(date.month)) {
-    return { errorType: ValidationError.INCOMPLETE_DAY_AND_MONTH, subitemNames: ['day', 'month'] };
+    return { errorType: ErrorCode.INCOMPLETE_DAY_AND_MONTH, subitemNames: ['day', 'month'] };
   } else if (isEmpty(date.day) && isEmpty(date.year)) {
-    return { errorType: ValidationError.INCOMPLETE_DAY_AND_YEAR, subitemNames: ['day', 'year'] };
+    return { errorType: ErrorCode.INCOMPLETE_DAY_AND_YEAR, subitemNames: ['day', 'year'] };
   } else if (isEmpty(date.month) && isEmpty(date.year)) {
-    return { errorType: ValidationError.INCOMPLETE_MONTH_AND_YEAR, subitemNames: ['month', 'year'] };
+    return { errorType: ErrorCode.INCOMPLETE_MONTH_AND_YEAR, subitemNames: ['month', 'year'] };
   } else if (isEmpty(date.day)) {
-    return { errorType: ValidationError.INCOMPLETE_DAY, subitemNames: ['day'] };
+    return { errorType: ErrorCode.INCOMPLETE_DAY, subitemNames: ['day'] };
   } else if (isEmpty(date.month)) {
-    return { errorType: ValidationError.INCOMPLETE_MONTH, subitemNames: ['month'] };
+    return { errorType: ErrorCode.INCOMPLETE_MONTH, subitemNames: ['month'] };
   } else if (isEmpty(date.year)) {
-    return { errorType: ValidationError.INCOMPLETE_YEAR, subitemNames: ['year'] };
+    return { errorType: ErrorCode.INCOMPLETE_YEAR, subitemNames: ['year'] };
   } else {
     return;
   }
@@ -158,15 +140,15 @@ export const isDateInputInvalid: DateValidator = date => {
     const part = invalidPartsArray[0];
     return {
       errorType: {
-        day: ValidationError.INVALID_DAY,
-        month: ValidationError.INVALID_MONTH,
-        year: ValidationError.INVALID_YEAR,
+        day: ErrorCode.INVALID_DAY,
+        month: ErrorCode.INVALID_MONTH,
+        year: ErrorCode.INVALID_YEAR,
       }[part],
       subitemNames: invalidPartsArray,
     };
   }
 
-  return { errorType: ValidationError.INVALID, subitemNames: invalidPartsArray };
+  return { errorType: ErrorCode.INVALID, subitemNames: invalidPartsArray };
 };
 
 export const isFutureDate: DateValidator = date => {
@@ -176,7 +158,7 @@ export const isFutureDate: DateValidator = date => {
 
   const enteredDate = new Date(+date.year, +date.month - 1, +date.day);
   if (new Date() < enteredDate) {
-    return { errorType: ValidationError.INVALID_DATE_IN_FUTURE, subitemNames: ['day', 'month', 'year'] };
+    return { errorType: ErrorCode.INVALID_DATE_IN_FUTURE, subitemNames: ['day', 'month', 'year'] };
   }
 };
 
@@ -187,7 +169,7 @@ export const isObsoleteDate: DateValidator = date => {
 
   const enteredDate = new Date(+date.year, +date.month - 1, +date.day);
   if (new Date('1900-01-01') > enteredDate) {
-    return { errorType: ValidationError.INVALID_DATE_OBSOLETE, subitemNames: ['day', 'month', 'year'] };
+    return { errorType: ErrorCode.INVALID_DATE_OBSOLETE, subitemNames: ['day', 'month', 'year'] };
   }
 };
 
@@ -200,13 +182,13 @@ export const isInvalidPostcode: Validator = value => {
   const trimmedPostcode = (value as string).trim();
 
   if (!trimmedPostcode.match(/^(?=.*\d)[a-zA-Z0-9]+(?:[\s-]+[a-zA-Z0-9]+)*$/)) {
-    return ValidationError.INVALID;
+    return ErrorCode.INVALID;
   }
 };
 
 export const isPhoneNoValid: Validator = value => {
   if (typeof value === 'string') {
-    return !/^$|^[0-9 +()-]{11,}$/.exec(value) ? ValidationError.INVALID : undefined;
+    return !/^$|^[0-9 +()-]{11,}$/.exec(value) ? ErrorCode.INVALID : undefined;
   }
 };
 
@@ -216,7 +198,7 @@ export const isEmailValid: Validator = value => {
   }
 
   if (!isValidEmail(value as string)) {
-    return ValidationError.INVALID;
+    return ErrorCode.INVALID;
   }
 };
 
@@ -229,7 +211,7 @@ export const isMarkDownLinkIncluded: Validator = value => {
     if (firstIndex !== -1 && secondIndex !== -1 && firstIndex < secondIndex) {
       const subStringToValidate = valueToValidate.substring(firstIndex, secondIndex + 1);
       if (subStringToValidate && new RegExp(/^\[(.*?)]\((https?:\/\/.*?)\)$/).exec(subStringToValidate)) {
-        return ValidationError.CONTAINS_MARKDOWN_LINK;
+        return ErrorCode.CONTAINS_MARKDOWN_LINK;
       }
     }
   }
@@ -237,6 +219,6 @@ export const isMarkDownLinkIncluded: Validator = value => {
 
 export const containsInvalidCharacters: Validator = value => {
   if (value && (value as string).match(/[<>]/gu)) {
-    return ValidationError.CONTAINS_INVALID_CHARACTERS;
+    return ErrorCode.CONTAINS_INVALID_CHARACTERS;
   }
 };

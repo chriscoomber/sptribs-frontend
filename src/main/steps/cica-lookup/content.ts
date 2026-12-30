@@ -1,12 +1,12 @@
 import { TranslationFn } from '../../app/controller/GetController';
 import { FormContent } from '../../app/form/Form';
 import {
-  ValidationError,
   containsInvalidCharacters,
   isCCDReferenceNumberAcceptable,
   isFieldFilledIn,
   isMarkDownLinkIncluded,
 } from '../../app/form/validation';
+import { ErrorCode } from '../../journey/error-codes';
 import { ResourceReader } from '../../modules/resourcereader/ResourceReader';
 
 export const form: FormContent = {
@@ -17,7 +17,7 @@ export const form: FormContent = {
       label: l => l.ccdReferenceLabel,
       validator: input => {
         if (input !== undefined && typeof input !== 'string') {
-          return ValidationError.INVALID;
+          return ErrorCode.INVALID;
         }
 
         return (
