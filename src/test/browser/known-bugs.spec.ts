@@ -22,7 +22,7 @@ import {
 const eventTypesFor = async (appeal: Appeal): Promise<string[]> =>
   (await ccdEventsFor(appeal)).map(event => event.type);
 
-test.fail('a new appeal gets its own case after viewing an existing one', async ({ page }) => {
+test('a new appeal gets its own case after viewing an existing one', async ({ page }) => {
   await page.goto('/login');
   await page.locator('#ccdReference').fill(EXISTING_CASE);
   await clickContinue(page);
@@ -36,7 +36,7 @@ test.fail('a new appeal gets its own case after viewing an existing one', async 
   expect(await eventTypesFor(appeal)).toContain('citizen-cic-create-dss-application');
 });
 
-test.fail('a new appeal gets its own case after submitting another', async ({ page }) => {
+test('a new appeal gets its own case after submitting another', async ({ page }) => {
   const first = newAppeal();
   await startAppeal(page);
   await answerPagesUntil(page, first, CHECK_YOUR_ANSWERS);
@@ -45,8 +45,10 @@ test.fail('a new appeal gets its own case after submitting another', async ({ pa
 
   const second = newAppeal();
   await startAppeal(page);
-  await answerPagesUntil(page, second, '/representation');
+  await expect(page.locator('#subjectFullName')).toHaveValue('');
+  await answerPagesUntil(page, second, '/upload-appeal-form');
   expect(await eventTypesFor(second)).toContain('citizen-cic-create-dss-application');
+  await expect(page.locator('.uploadedFile')).toHaveCount(0);
 });
 
 test.fail('a corrected email address is the one submitted', async ({ page }) => {
@@ -97,7 +99,7 @@ test.fail('a deleted file is no longer sent to CCD', async ({ page }) => {
   expect(saved.map(document => document.value.documentLink.document_filename)).toEqual(['keep.pdf']);
 });
 
-test.fail('a form cannot change which case is saved', async ({ page }) => {
+test('a form cannot change which case is saved', async ({ page }) => {
   await startAppeal(page);
   await answerPagesUntil(page, newAppeal(), '/representation');
   await page.locator('#main-form').evaluate(form => {

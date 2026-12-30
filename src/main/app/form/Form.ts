@@ -1,4 +1,6 @@
-import { Case, CaseWithId } from '../case/case';
+import { pick } from 'lodash';
+
+import { Case } from '../case/case';
 import { AnyObject } from '../controller/PostController';
 
 import { setupCheckboxParser } from './parser';
@@ -8,9 +10,10 @@ export class Form {
   constructor(private readonly fields: FormFields) {}
 
   /**
-   * Pass the form body to any fields with a parser and return mutated body;
+   * Return the values sent for this form's fields, after passing them to any fields with a parser. Anything else in the
+   * body is dropped, so that a request can't change other parts of the case, such as its ID.
    */
-  public getParsedBody(body: AnyObject, checkFields?: FormContent['fields']): Partial<CaseWithFormData> {
+  public getParsedBody(body: AnyObject, checkFields?: FormContent['fields']): Partial<Case> {
     const fields = checkFields || this.fields;
 
     const parsedBody = Object.entries(fields)
@@ -32,7 +35,7 @@ export class Form {
         });
     }
 
-    return { ...body, ...subFieldsParsedBody, ...Object.fromEntries(parsedBody) };
+    return { ...pick(body, Object.keys(fields)), ...subFieldsParsedBody, ...Object.fromEntries(parsedBody) };
   }
 
   /**
@@ -150,10 +153,6 @@ function isFormOptions(field: FormField): field is FormOptions {
   return (field as FormOptions).values !== undefined;
 }
 
-export interface CsrfField {
-  _csrf: string;
-}
-
 export type FormError = {
   /** Name and HTML ID of the field where the error message should be displayed. */
   propertyName: string;
@@ -166,10 +165,3 @@ export type FormError = {
    */
   subitemNames?: string[];
 };
-
-interface CaseWithFormData extends CaseWithId {
-  _csrf: string;
-  sendToApplicant2ForReview?: string;
-  addAnotherName?: string;
-  addAnotherNameHidden?: string;
-}

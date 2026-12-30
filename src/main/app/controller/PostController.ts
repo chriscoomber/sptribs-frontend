@@ -27,7 +27,7 @@ export class PostController<T extends AnyObject> {
     const fields = typeof this.fields === 'function' ? this.fields(req.session.userCase) : this.fields;
     const form = new Form(fields);
 
-    const { _csrf, ...formData } = form.getParsedBody(req.body);
+    const formData = form.getParsedBody(req.body);
     if (req.body.cancel) {
       await this.cancel(res);
     } else {

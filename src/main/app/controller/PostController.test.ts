@@ -16,21 +16,31 @@ describe('PostController', () => {
     getNextStepUrlMock.mockClear();
   });
 
-  const mockFormContent = {
-    fields: {},
-  } as unknown as FormContent;
+  const mockFormContent: FormContent = {
+    fields: {
+      MOCK_KEY: {},
+      representation: {},
+      originalUrl: {},
+      day: {},
+      month: {},
+      year: {},
+      applicant1FirstName: {},
+      applicant1LastName: {},
+      applicant1Email: {},
+    },
+  };
 
   test('Should redirect back to the current page with the form data on errors', async () => {
     const errors = [{ propertyName: 'applicant1PhoneNumber', errorType: 'invalid' }];
     const body = { applicant1PhoneNumber: 'invalid phone number' };
-    const mockPhoneNumberFormContent = {
+    const mockPhoneNumberFormContent: FormContent = {
       fields: {
         applicant1PhoneNumber: {
           type: 'tel',
           validator: isPhoneNoValid,
         },
       },
-    } as unknown as FormContent;
+    };
     const controller = new PostController(mockPhoneNumberFormContent.fields);
 
     const req = mockRequest({ body });
@@ -260,25 +270,20 @@ describe('PostController', () => {
     expect(req.session.errors).toStrictEqual([]);
   });
 
-  // eslint-disable-next-line jest/expect-expect
-  test('whether the CREATE CASE method is called when valid input data is given', async () => {
-    getNextStepUrlMock.mockReturnValue('/next-step-url');
-    const body = {
-      id: '',
-      state: 'Holding',
-      saveAndContinue: 'true',
-      serviceType: 'No',
-      applicantFirstName: 'qazqazqwe',
-      applicantLastName: 'wsxwsxdfg',
-    };
+  test('ignores anything in the body that the page does not ask for', async () => {
+    const body = { MOCK_KEY: 'MOCK_VALUE', id: '9999', state: 'Holding', _csrf: 'token', saveAndContinue: 'true' };
     const controller = new PostController(mockFormContent.fields);
 
-    const req = mockRequest({ body, session: { user: { email: 'test@example.com' }, userCase: {} } });
+    const req = mockRequest({ body, path: CICA_REFERENCE_NUMBER });
     const res = mockResponse();
-
     await controller.post(req, res);
-    expect(req.session.userCase.id).toEqual('');
-    expect(req.session.userCase.state).toEqual('Holding');
+
+    expect(req.locals.api.triggerEvent as jest.Mock).toHaveBeenCalledWith(
+      '1234',
+      { MOCK_KEY: 'MOCK_VALUE', representation: 'No' },
+      'citizen-cic-update-dss-application',
+      'mock-event-token'
+    );
   });
 
   test('should post form with a custom field function', async () => {

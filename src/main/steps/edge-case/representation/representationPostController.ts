@@ -17,7 +17,7 @@ export default class RepresentationPostController extends PostController<AnyObje
     const fields = typeof this.fields === 'function' ? this.fields(req.session.userCase) : this.fields;
     const form = new Form(fields);
 
-    const { _csrf, ...formData } = form.getParsedBody(req.body);
+    const formData = form.getParsedBody(req.body);
 
     const oldRepresentationState = {
       representation: req.session.userCase.representation,

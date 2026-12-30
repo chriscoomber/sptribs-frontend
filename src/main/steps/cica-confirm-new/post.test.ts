@@ -45,12 +45,14 @@ describe('CicaConfirmNewPostController', () => {
     expect(res.redirect).toHaveBeenCalledWith(SUBJECT_DETAILS + '#');
   });
 
-  test('should redirect to lookup and clear session when NO selected', async () => {
+  test('should redirect to lookup and clear dashboard session when NO selected', async () => {
     req.body = { startNewAppeal: YesOrNo.NO };
+    req.session.dashboardCase = { ccdReferenceNumber: '1234567890123456' };
 
     await controller.post(req, res);
 
-    expect(req.session.userCase).toEqual({ id: '', state: '' });
+    expect(req.session.dashboardCase).toBeUndefined();
+    expect(req.session.userCase).toEqual({ id: '1234' });
     expect(res.redirect).toHaveBeenCalledWith(CICA_LOOKUP + '#');
   });
 });

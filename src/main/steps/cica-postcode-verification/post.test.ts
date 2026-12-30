@@ -44,7 +44,7 @@ describe('PostcodeVerificationPostController', () => {
   });
 
   test('should redirect to lookup if no case id in session', async () => {
-    req.session.userCase = undefined as any;
+    req.session.dashboardCase = undefined;
     req.body = { postcode: 'SW1A 1AA' } as any;
 
     await controller.post(req, res);
@@ -53,7 +53,7 @@ describe('PostcodeVerificationPostController', () => {
   });
 
   test('should set validatedPostcode directly and redirect to dashboard on success', async () => {
-    req.session.userCase = { id: '1234567890123456', state: 'Submitted' } as any;
+    req.session.dashboardCase = { id: '1234567890123456', ccdReferenceNumber: '1234567890123456' };
     req.body = { postcode: 'SW1A 1AA' } as any;
 
     await controller.post(req, res);

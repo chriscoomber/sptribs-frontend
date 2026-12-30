@@ -53,9 +53,9 @@ export default class DashboardGetController extends GetController {
     };
 
     try {
-      const sessionCase = req.session.userCase;
+      const caseId = req.session.dashboardCase?.id;
 
-      if (!sessionCase?.id) {
+      if (!caseId) {
         trackDashboardEvent(req, {
           event: 'dashboard_load_rejected',
           attempt_id: telemetryContext.attemptId,
@@ -79,24 +79,17 @@ export default class DashboardGetController extends GetController {
       }
 
       telemetryContext.upstreamStartedAt = Date.now();
-      const dashboardResponse = await req.locals.api.getDocumentsByCaseId(sessionCase.id, postcode);
+      const { cicaCaseResponse, documentResponse } = await req.locals.api.getDocumentsByCaseId(caseId, postcode);
       telemetryContext.upstreamDurationMs = Date.now() - telemetryContext.upstreamStartedAt;
 
-      if (dashboardResponse?.cicaCaseResponse) {
-        req.session.userCase = {
-          ...req.session.userCase,
-          id: dashboardResponse.cicaCaseResponse.id,
-          state: dashboardResponse.cicaCaseResponse.state as any,
-          ...fromApiFormat(dashboardResponse.cicaCaseResponse.data),
-        };
-      }
-
       const documents = buildDashboardDocuments(
-        dashboardResponse?.documentResponse?.latestCaseBundleDocuments,
-        dashboardResponse?.documentResponse?.contactPartiesDocuments,
-        dashboardResponse?.documentResponse?.orderAndDecisionDocuments
+        documentResponse.latestCaseBundleDocuments,
+        documentResponse.contactPartiesDocuments,
+        documentResponse.orderAndDecisionDocuments
       );
-      setDashboardResponseLocals(req, res, documents);
+      setDocumentLocals(res, documents);
+      res.locals.caseNumber = cicaCaseResponse.id.replace('-', '');
+      res.locals.userFullName = fromApiFormat(cicaCaseResponse.data).subjectFullName;
 
       const renderStartedAt = Date.now();
       await super.get(req, res);
@@ -156,9 +149,6 @@ export default class DashboardGetController extends GetController {
     }
 
     req.session.validatedPostcode = undefined;
-    if (req.session.userCase) {
-      req.session.userCase['postcode'] = undefined;
-    }
 
     if (status === 401) {
       res.redirect(POSTCODE_ERROR_URL);
@@ -200,13 +190,11 @@ function isDashboardDocument(document: DashboardDocument | null): document is Da
   return document !== null;
 }
 
-function setDashboardResponseLocals(req: AppRequest, res: Response, documents: DashboardDocuments): void {
+function setDocumentLocals(res: Response, documents: DashboardDocuments): void {
   res.locals.latestCaseBundleDocuments = documents.latestCaseBundleDocuments;
   res.locals.contactPartiesDocuments = documents.contactPartiesDocuments;
   res.locals.orderAndDecisionDocuments = documents.orderAndDecisionDocuments;
   res.locals.hasDocuments = documents.displayedCount > 0;
-  res.locals.caseNumber = req.session.userCase.id?.toString().replace('-', '');
-  res.locals.userFullName = req.session.userCase.subjectFullName;
 }
 
 function getDashboardFailure(status: number | undefined, error: unknown): { nextStep: string; outcome: string } {

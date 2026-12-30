@@ -9,6 +9,7 @@ import {
   expectPath,
   newAppeal,
   startAppeal,
+  uploadFile,
 } from './new-appeal';
 
 const uploadedPdf = {
@@ -175,6 +176,14 @@ test('changes an answer from check your answers', async ({ page }) => {
   await clickContinue(page);
   await expectPath(page, CHECK_YOUR_ANSWERS);
   await expect(page.locator('main')).toContainText('G999');
+});
+
+test('keeps the additional information that was typed when a file is uploaded', async ({ page }) => {
+  await startAppeal(page);
+  await answerPagesUntil(page, newAppeal(), '/upload-other-information');
+  await page.locator('#additionalInformation').fill('Typed before uploading');
+  await uploadFile(page);
+  await expect(page.locator('#additionalInformation')).toHaveValue('Typed before uploading');
 });
 
 test('asks for representative details when the answer changes to yes', async ({ page }) => {

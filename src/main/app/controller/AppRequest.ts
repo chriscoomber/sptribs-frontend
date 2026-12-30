@@ -28,7 +28,12 @@ export interface AppSession extends Session {
   cookieMessage: boolean;
   user: UserDetails;
   idToken?: string;
+  /** The appeal the user is making. */
   userCase: CaseWithId;
+  /** Set once `userCase` has been submitted, so that the next appeal starts afresh. */
+  isAppealSubmitted?: boolean;
+  /** The existing case the user looked up on the citizen dashboard. Never mixed with `userCase`. */
+  dashboardCase?: DashboardCase;
   ccdReferenceForRetry?: string;
   validatedPostcode?: string;
   lang: string | undefined;
@@ -40,6 +45,13 @@ export interface AppSession extends Session {
    * when in a ?check-answers flow.
    */
   pagesToVisitInCya?: string[];
+}
+
+export interface DashboardCase {
+  /** The reference number the user entered. */
+  ccdReferenceNumber: string;
+  /** Only set once the case is found and the user is allowed to open it. */
+  id?: string;
 }
 
 export interface UserDetails {

@@ -23,14 +23,12 @@ describe('CicaLookupPostController', () => {
   });
 
   test('should redirect to subject-details when startNewAppeal selected', async () => {
-    req.session.userCase.id = '';
     req.body['ccdReference'] = '1234';
     req.body['cancel'] = true;
     req.session.ccdReferenceForRetry = '1234-56';
 
     await controller.post(req, res);
 
-    expect(req.session.userCase.id).toEqual('');
     expect(req.body['ccdReference']).toEqual('');
     expect(req.session.ccdReferenceForRetry).toBeUndefined();
     expect(mockCheckCaseAccess).not.toHaveBeenCalled();
@@ -48,13 +46,12 @@ describe('CicaLookupPostController', () => {
     [['1234567890123456', '1234567890123456'], 'invalid'],
   ])('should redirect back to lookup without checking case access for %p', async (input, errorType) => {
     req.body = { ccdReference: input };
-    const originalCase = { ...req.session.userCase };
 
     await expect(controller.post(req, res)).resolves.toBeUndefined();
 
     expect(req.session.errors).toEqual([{ propertyName: 'ccdReference', errorType }]);
     expect(req.session.ccdReferenceForRetry).toBe(typeof input === 'string' ? input : undefined);
-    expect(req.session.userCase).toEqual(originalCase);
+    expect(req.session.dashboardCase).toBeUndefined();
     expect(mockCheckCaseAccess).not.toHaveBeenCalled();
     expect(res.redirect).toHaveBeenCalledWith(CICA_LOOKUP + '#');
   });
@@ -68,11 +65,11 @@ describe('CicaLookupPostController', () => {
       await controller.post(req, res);
 
       expect(mockCheckCaseAccess).toHaveBeenCalledWith('0123456789012345');
-      expect(req.session.userCase).toEqual({
+      expect(req.session.dashboardCase).toEqual({
         id: '0123456789012345',
-        state: '',
         ccdReferenceNumber: '0123456789012345',
       });
+      expect(req.session.userCase).toEqual({ id: '1234' });
       expect(req.locals.logger.info).toHaveBeenCalledWith(
         'CICA dashboard journey event',
         expect.objectContaining({
@@ -96,7 +93,8 @@ describe('CicaLookupPostController', () => {
     await controller.post(req, res);
 
     expect(mockCheckCaseAccess).toHaveBeenCalledWith('1234567890123456');
-    expect(req.session.userCase.ccdReferenceNumber).toBe('1234567890123456');
+    expect(req.session.dashboardCase).toEqual({ ccdReferenceNumber: '1234567890123456' });
+    expect(req.session.userCase).toEqual({ id: '1234' });
     expect(res.redirect).toHaveBeenCalledWith(CICA_CONFIRM_NEW + '#');
   });
 

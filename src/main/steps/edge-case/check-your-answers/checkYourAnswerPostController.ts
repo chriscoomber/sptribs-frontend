@@ -65,7 +65,9 @@ export default class submitCaseController extends PostController<AnyObject> {
         CITIZEN_CIC_SUBMIT_CASE,
         eventTrigger.token
       );
-      res.redirect(APPLICATION_SUBMITTED);
+      req.session.isAppealSubmitted = true;
+      // Saves the session first, so that the next page can't overwrite it
+      this.redirect(req, res, APPLICATION_SUBMITTED);
     } catch (error) {
       const errorMessage = FileValidations.ResourceReaderContents(req).SUBMIT_ERROR;
       this.caseSubmitError(req, res, errorMessage);

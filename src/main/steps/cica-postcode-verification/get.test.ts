@@ -17,7 +17,7 @@ describe('PostcodeVerificationGetController', () => {
   test('Should redirect to CICA lookup if no case id in session', async () => {
     const req = mockRequest({
       session: {
-        userCase: undefined,
+        dashboardCase: undefined,
       },
     });
     const res = mockResponse();
@@ -30,10 +30,7 @@ describe('PostcodeVerificationGetController', () => {
   test('Should render the postcode page in English when case id exists', async () => {
     const req = mockRequest({
       session: {
-        userCase: {
-          id: '1234567890123456',
-          state: 'Submitted',
-        },
+        dashboardCase: { id: '1234567890123456', ccdReferenceNumber: '1234567890123456' },
       },
     });
     const res = mockResponse();
@@ -54,10 +51,7 @@ describe('PostcodeVerificationGetController', () => {
   test('Should render the postcode page in Welsh when case id exists', async () => {
     const req = mockRequest({
       session: {
-        userCase: {
-          id: '1234567890123456',
-          state: 'Submitted',
-        },
+        dashboardCase: { id: '1234567890123456', ccdReferenceNumber: '1234567890123456' },
       },
     });
     req.session.lang = 'cy';
@@ -77,14 +71,10 @@ describe('PostcodeVerificationGetController', () => {
     );
   });
 
-  test('Should clear validatedPostcode and userCase.postcode when loading the postcode page', async () => {
+  test('Should clear validatedPostcode when loading the postcode page', async () => {
     const req = mockRequest({
       session: {
-        userCase: {
-          id: '1234567890123456',
-          state: 'Submitted',
-          postcode: 'SW1A 1AA',
-        } as any,
+        dashboardCase: { id: '1234567890123456', ccdReferenceNumber: '1234567890123456' },
         validatedPostcode: 'SW1A 1AA',
       },
     });
@@ -93,6 +83,5 @@ describe('PostcodeVerificationGetController', () => {
     await controller.get(req, res);
 
     expect(req.session.validatedPostcode).toBeUndefined();
-    expect(req.session.userCase['postcode']).toBeUndefined();
   });
 });

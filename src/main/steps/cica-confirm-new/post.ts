@@ -5,6 +5,7 @@ import { YesOrNo } from '../../app/case/definition';
 import { AppRequest } from '../../app/controller/AppRequest';
 import { AnyObject, PostController } from '../../app/controller/PostController';
 import { Form, FormFields } from '../../app/form/Form';
+import { startNewAppeal } from '../edge-case/startNewAppeal';
 import { CICA_CONFIRM_NEW, CICA_LOOKUP, SUBJECT_DETAILS } from '../urls';
 
 import { form } from './content';
@@ -25,14 +26,12 @@ export default class CicaConfirmNewPostController extends PostController<AnyObje
       return this.redirect(req, res, CICA_CONFIRM_NEW);
     }
 
-    const startNewAppeal = req.body.startNewAppeal as string;
-
-    if (startNewAppeal === YesOrNo.YES) {
-      // Start a new appeal - keep the CCD reference in session and go to start
+    if (req.body.startNewAppeal === YesOrNo.YES) {
+      startNewAppeal(req);
       return this.redirect(req, res, SUBJECT_DETAILS);
     } else {
-      // User wants to re-enter their CCD reference - clear session and go back
-      req.session.userCase = { id: '', state: '' } as any;
+      // User wants to re-enter their CCD reference - clear dashboard session and go back
+      req.session.dashboardCase = undefined;
       return this.redirect(req, res, CICA_LOOKUP);
     }
   }

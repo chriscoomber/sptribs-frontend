@@ -1,5 +1,7 @@
 {% extends "../common/template.njk" %}
 
+{% set line1 = [line1Part1, ccdReferenceNumber, line1Part2] | join %}
+
 {% block backLink %}
   <a href="/cica-lookup" class="govuk-back-link">{{ back }}</a>
 {% endblock %}

@@ -177,6 +177,12 @@ describe('Form', () => {
     });
   });
 
+  test('Should drop anything that is not a field of the form', () => {
+    const body = { field: YesOrNo.YES, id: '9999', _csrf: 'token', 'dateField-day': '1' };
+
+    expect(Object.keys(form.getParsedBody(body)).sort()).toEqual(['checkboxes', 'dateField', 'field']);
+  });
+
   test('Should build a form with a custom field function', async () => {
     const mockFieldFnForm: FormContent = {
       fields: () => ({

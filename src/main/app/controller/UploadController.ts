@@ -338,10 +338,10 @@ export class UploadController extends PostController<AnyObject> {
     this.uploadFileError(req, res, this.getCurrentPageRedirectUrl(), errorMessage, fileLink);
   }
 
-  private setUpForm(req: AppRequest<AnyObject>): void {
+  protected setUpForm(req: AppRequest<AnyObject>): void {
     const fields = typeof this.fields === 'function' ? this.fields(req.session.userCase) : this.fields;
     const form = new Form(fields);
-    const { _csrf, ...formData } = form.getParsedBody(req.body);
+    const formData = form.getParsedBody(req.body);
     req.session.errors = form.getErrors(formData);
     Object.assign(req.session.userCase, formData);
   }
