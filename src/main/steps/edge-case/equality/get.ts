@@ -31,7 +31,8 @@ export default class PCQGetController {
           const qs = Object.keys(pcqParams)
             .map(key => `${key}=${pcqParams[key]}`)
             .join('&');
-          res.redirect(`${pcqUrl}${path}?${qs}`);
+          // Save first, so that the ID isn't lost if the user comes back quickly
+          req.session.save(() => res.redirect(`${pcqUrl}${path}?${qs}`));
         } else {
           res.redirect(CHECK_YOUR_ANSWERS);
         }

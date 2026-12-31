@@ -1,5 +1,6 @@
 import languageAssertions from '../../../../test/unit/utils/languageAssertions';
 import { mockUserCase1 } from '../../../../test/unit/utils/mockUserCase';
+import { getFormattedDate } from '../../../app/case/answers/formatDate';
 import { FormContent } from '../../../app/form/Form';
 import { ResourceReader } from '../../../modules/resourcereader/ResourceReader';
 import { CommonContent, generatePageContent } from '../../common/common.content';
@@ -42,6 +43,15 @@ describe('check-your-answer > content', () => {
       })
     );
   });
+  test.each(['en', 'cy'] as const)('should show dates in the language of the page (%s)', language => {
+    const date = { day: '1', month: '2', year: '2020' };
+    const userCase = { ...mockUserCase1, subjectDateOfBirth: date, initialCicaDecisionDate: date };
+    const { sections } = generateContent({ ...commonContent, language, userCase }) as Record<string, any>;
+
+    const answers = sections.flatMap(({ rows }) => rows.map(({ value }) => value.text));
+    expect(answers.filter(answer => answer === getFormattedDate(date, language))).toHaveLength(2);
+  });
+
   test('should contain submit button', () => {
     const generatedContent = generateContent(commonContent);
     const form = generatedContent.form as FormContent;

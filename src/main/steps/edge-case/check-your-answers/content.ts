@@ -19,6 +19,7 @@ resourceLoader.Loader('check-your-answers');
 const Translations = resourceLoader.getFileContents().translations;
 export const enContent = {
   ...Translations.en,
+  language: 'en',
   nowSubmitHeader: 'Now submit your tribunal form',
   submissionPledge:
     'By submitting this tribunal form you are confirming that, to the best of your knowledge, the details you are providing are correct.',
@@ -60,6 +61,7 @@ export const en = (content: any) => {
 
 const cyContent: typeof enContent = {
   ...Translations.cy,
+  language: 'cy',
   nowSubmitHeader: 'Nawr cyflwynwch eich ffurflen tribiwnlys',
   submissionPledge:
     "Trwy gyflwyno'r ffurflen dribiwnlys hon rydych yn cadarnhau, hyd eithaf eich gwybodaeth, fod y manylion a roddwch yn gywir.",
