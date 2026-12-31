@@ -118,15 +118,16 @@ describe('acceptAnswers', () => {
   test('replaces the answers from that page', () => {
     const answers = { ...details[YOUR_DETAILS.path], fullName: 'Alex Smith' };
     expect(acceptAnswers(journey, complete, YOUR_DETAILS.path, answers)).toEqual({
-      accepted: { ...complete, [YOUR_DETAILS.path]: answers },
-      removed: {},
+      ...complete,
+      [YOUR_DETAILS.path]: answers,
     });
   });
 
-  test('separates the answers from pages that no longer apply', () => {
+  test('leaves out the answers from pages that no longer apply', () => {
     expect(acceptAnswers(journey, complete, HAS_WITNESS.path, noWitness[HAS_WITNESS.path])).toEqual({
-      accepted: { ...details, ...noWitness, ...nothingElse },
-      removed: witnessName,
+      ...details,
+      ...noWitness,
+      ...nothingElse,
     });
   });
 });

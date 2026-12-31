@@ -2,7 +2,7 @@
  * Handles requests for the pages of a journey.
  */
 import { Response } from 'express';
-import { get, pick } from 'lodash';
+import { get, isEmpty, pick } from 'lodash';
 
 import { AppRequest } from '../app/controller/AppRequest';
 import { PageContent } from '../app/controller/GetController';
@@ -104,11 +104,9 @@ export class PageController<Answers> {
       return;
     }
 
-    const { answers } = result;
-    const { accepted, removed } = acceptAnswers(this.journey, state.accepted, page.path, answers);
+    const accepted = acceptAnswers(this.journey, state.accepted, page.path, result.answers);
     try {
-      const changed = [answers, state.accepted[page.path] ?? {}, ...Object.values(removed)];
-      state.caseId = await this.saveToCcd(req, state.caseId, accepted, changed);
+      state.caseId = await this.saveToCcd(req, state, accepted);
     } catch (error) {
       req.locals.logger.error(`Error saving ${page.path}`, error);
       state.errors[page.path] = [{ propertyName: WHOLE_PAGE, errorType: 'errorSaving' }];
@@ -122,26 +120,28 @@ export class PageController<Answers> {
   }
 
   /**
-   * Creates the case, or updates it if there is one already.
+   * Creates the case, or updates it if there is one already. An update isn't sent if nothing has changed.
    *
    * Returns the ID of the case, or undefined if it is too early in the journey to have one.
    */
   private async saveToCcd(
     req: AppRequest,
-    caseId: string | undefined,
-    accepted: AcceptedAnswers<Answers>,
-    changed: Partial<Answers>[]
+    { caseId, accepted: oldAccepted }: JourneyState<Answers>,
+    newAccepted: AcceptedAnswers<Answers>
   ): Promise<string | undefined> {
     const { ccd, createCaseAfter } = this.journey;
     const client = getCcdClient(req.session.user, req.locals.logger);
-    const answers = mergePages(accepted);
+    const answers = mergePages(newAccepted);
 
     if (caseId) {
-      await client.updateCase(caseId, ccd.events.update, ccd.toCcdUpdate(answers, changed));
+      const update = ccd.toCcdUpdate(mergePages(oldAccepted), answers);
+      if (!isEmpty(update)) {
+        await client.updateCase(caseId, ccd.events.update, update);
+      }
       return caseId;
     }
 
-    if (accepted[createCaseAfter.path]) {
+    if (newAccepted[createCaseAfter.path]) {
       return client.createCase(ccd.caseType, ccd.events.create, ccd.toCcdData(answers));
     }
   }

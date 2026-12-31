@@ -268,6 +268,14 @@ describe('PageController', () => {
       ]);
     });
 
+    test('does not send an update if nothing has changed', async () => {
+      await completeUpTo(HAS_WITNESS);
+      ccd.updateCase.mockClear();
+
+      expect(await submit(YOUR_DETAILS, DETAILS)).toBe(`${HAS_WITNESS}#`);
+      expect(ccd.updateCase).not.toHaveBeenCalled();
+    });
+
     test('keeps the user on the page, with an error, if the case cannot be created', async () => {
       ccd.createCase.mockRejectedValueOnce(new Error('CCD is down'));
 

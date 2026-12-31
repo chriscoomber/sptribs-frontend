@@ -3,7 +3,7 @@
  *
  * Answers are only ever sent to CCD. The session is where the app reads them from, so nothing converts them back.
  */
-import { merge } from 'lodash';
+import { isEqual, merge } from 'lodash';
 
 /** Values to send to CCD, by CCD field name. Null blanks a field. */
 export type CcdData = Record<string, unknown>;
@@ -70,14 +70,14 @@ export class CcdDetails<Answers> {
   }
 
   /**
-   * Works out what to send to CCD after some answers change. It has only the CCD fields that those answers are saved in.
+   * Works out what to send to CCD when the user's answers change: the CCD fields that are different.
    *
    * CCD replaces the whole of each field that it is sent. So if a field is made from several answers, all of them are
    * sent, even if only one has changed. For example, if the user corrects the witness's phone number:
    *
    *     toCcdUpdate(
-   *       { fullName: 'Sam Smith', witnessName: 'Jo Jones', witnessPhoneNumber: '01234 567890' },
-   *       [{ witnessPhoneNumber: '01234 567890' }]
+   *       { fullName: 'Sam Smith', witnessName: 'Jo Jones', witnessPhoneNumber: '01234 567809' },
+   *       { fullName: 'Sam Smith', witnessName: 'Jo Jones', witnessPhoneNumber: '01234 567890' }
    *     )
    *
    * returns the whole of `witness`, but not the user's name, which hasn't changed:
@@ -87,28 +87,30 @@ export class CcdDetails<Answers> {
    * If no answer uses a field any more, it is blanked. For example, if the user now says that there was no witness:
    *
    *     toCcdUpdate(
-   *       { fullName: 'Sam Smith' },
-   *       [{ witnessName: 'Jo Jones', witnessPhoneNumber: '01234 567890' }]
+   *       { fullName: 'Sam Smith', witnessName: 'Jo Jones', witnessPhoneNumber: '01234 567890' },
+   *       { fullName: 'Sam Smith' }
    *     )
    *
    * returns:
    *
    *     { witness: null }
    *
-   * @param answers every answer in the journey, after the change
-   * @param changed the answers that were added, replaced or removed. If an answer was replaced, include the old one as
-   *   well as the new one, in case they are saved in different fields. This needs the answers, not only the names of the
-   *   questions, because if `fields` has a function for a question, only calling it tells us which CCD fields it uses.
+   * @param oldAnswers every answer in the journey, before the change
+   * @param newAnswers every answer in the journey, after the change
    */
-  toCcdUpdate(answers: Partial<Answers>, changed: Partial<Answers>[]): CcdData {
-    const allData = this.toCcdData(answers);
+  toCcdUpdate(oldAnswers: Partial<Answers>, newAnswers: Partial<Answers>): CcdData {
+    const oldData = this.toCcdData(oldAnswers);
+    const newData = this.toCcdData(newAnswers);
 
     const update: CcdData = {};
-    for (const changedAnswers of changed) {
-      const changedData = this.toCcdData(changedAnswers);
-      for (const field of Object.keys(changedData)) {
-        const isStillUsed = field in allData;
-        update[field] = isStillUsed ? allData[field] : null;
+    for (const field of Object.keys(newData)) {
+      if (!isEqual(newData[field], oldData[field])) {
+        update[field] = newData[field];
+      }
+    }
+    for (const field of Object.keys(oldData)) {
+      if (!(field in newData)) {
+        update[field] = null;
       }
     }
     return update;

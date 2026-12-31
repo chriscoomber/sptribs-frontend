@@ -1,7 +1,7 @@
 /**
  * Works out which pages a user goes through, and which one comes next.
  */
-import { omitBy, pickBy } from 'lodash';
+import { pickBy } from 'lodash';
 
 import { Journey } from './journey';
 import { Page, PagePath, isQuestionPage } from './page';
@@ -62,17 +62,16 @@ export const getNextPageAfterChange = <Answers>(journey: Journey<Answers>, state
 
 /**
  * The accepted answers after someone completes the page at `path`. Changing an answer can take later pages off the route,
- * so their answers are left out, and returned separately to be removed from CCD.
+ * so their answers are left out.
  */
 export const acceptAnswers = <Answers>(
   journey: Journey<Answers>,
   accepted: AcceptedAnswers<Answers>,
   path: PagePath,
   answers: Partial<Answers>
-): { accepted: AcceptedAnswers<Answers>; removed: AcceptedAnswers<Answers> } => {
+): AcceptedAnswers<Answers> => {
   const updated = { ...accepted, [path]: answers };
   const route = getRoute(journey, updated);
-  const isOnRoute = (_answers: Partial<Answers>, pagePath: string) => route.some(page => page.path === pagePath);
 
-  return { accepted: pickBy(updated, isOnRoute), removed: omitBy(updated, isOnRoute) };
+  return pickBy(updated, (_answers, pagePath) => route.some(page => page.path === pagePath));
 };

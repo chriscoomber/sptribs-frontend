@@ -34,24 +34,31 @@ describe('toCcdData', () => {
 });
 
 describe('toCcdUpdate', () => {
-  test('sends only the fields that the changed answers are saved in', () => {
-    expect(ccd.toCcdUpdate({ fullName, witnessName }, [{ fullName }])).toEqual({ appellantName: fullName });
+  const allAnswers = { fullName, witnessName, witnessPhoneNumber };
+
+  test('sends a field that was not answered before', () => {
+    expect(ccd.toCcdUpdate({ fullName }, { fullName, witnessName })).toEqual({ witness: { name: witnessName } });
+  });
+
+  test('sends only the fields that have changed', () => {
+    expect(ccd.toCcdUpdate({ ...allAnswers, fullName: 'Sam Smyth' }, allAnswers)).toEqual({ appellantName: fullName });
+  });
+
+  test('sends nothing if nothing has changed', () => {
+    expect(ccd.toCcdUpdate(allAnswers, { ...allAnswers })).toEqual({});
   });
 
   test('sends the whole field when only part of it has changed', () => {
-    const answers = { fullName, witnessName, witnessPhoneNumber };
-    expect(ccd.toCcdUpdate(answers, [{ witnessPhoneNumber }])).toEqual({
+    expect(ccd.toCcdUpdate({ ...allAnswers, witnessPhoneNumber: '09876 543210' }, allAnswers)).toEqual({
       witness: { name: witnessName, phoneNumber: witnessPhoneNumber },
     });
   });
 
   test('keeps the rest of a field when part of it is removed', () => {
-    expect(ccd.toCcdUpdate({ fullName, witnessName }, [{ witnessPhoneNumber }])).toEqual({
-      witness: { name: witnessName },
-    });
+    expect(ccd.toCcdUpdate(allAnswers, { fullName, witnessName })).toEqual({ witness: { name: witnessName } });
   });
 
   test('blanks a field when every part of it is removed', () => {
-    expect(ccd.toCcdUpdate({ fullName }, [{ witnessName, witnessPhoneNumber }])).toEqual({ witness: null });
+    expect(ccd.toCcdUpdate(allAnswers, { fullName })).toEqual({ witness: null });
   });
 });
