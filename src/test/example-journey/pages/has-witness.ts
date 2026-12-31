@@ -4,10 +4,13 @@ import { YesOrNo } from '../../../main/app/case/definition';
 import { ErrorCode } from '../../../main/journey/error-codes';
 import { QuestionPage, defineQuestionPage } from '../../../main/journey/page';
 import { requiredYesOrNo } from '../../../main/journey/schemas';
-import type { ParkingAnswers } from '../journey';
+
+export interface HasWitnessAnswers {
+  hasWitness: YesOrNo;
+}
 
 /** The answer to this decides whether the next page is shown. That rule is in `journey.ts`. */
-export const HAS_WITNESS: QuestionPage<Pick<ParkingAnswers, 'hasWitness'>> = defineQuestionPage({
+export const HAS_WITNESS: QuestionPage<HasWitnessAnswers> = defineQuestionPage({
   path: '/parking-appeal/has-witness',
   schema: z.object({ hasWitness: requiredYesOrNo }),
   fields: {

@@ -21,6 +21,12 @@ export interface Journey<Answers> {
   checkYourAnswers: InformationPage;
   /** Shown after submitting, in place of every other page, until the user starts again. */
   confirmation: InformationPage;
+  /**
+   * The case is created in CCD once this page is complete, with every answer so far. After that, each question page is
+   * saved as the user continues. Every user must go through this page.
+   */
+  createCaseAfter: Page<Answers>;
+  /** How the answers are saved in CCD. */
   ccd: CcdDetails<Answers>;
 }
 
@@ -40,25 +46,24 @@ export interface JourneyPage<Answers> {
 /** The questions that a page asks. An information page has none. */
 type QuestionsOn<AnyPage> = AnyPage extends { fields: infer Fields } ? keyof Fields : never;
 
-/** The questions that none of these pages ask. */
-type QuestionsNotAsked<Answers, Pages extends JourneyPage<Answers>[]> = Exclude<
-  keyof Answers,
-  QuestionsOn<Pages[number]['page']>
->;
-
-/** Requires nothing if every question is asked. Otherwise, requires a property that names the questions that aren't. */
-type EveryQuestionIsAsked<Answers, Pages extends JourneyPage<Answers>[]> = [QuestionsNotAsked<Answers, Pages>] extends [
-  never,
-]
+/** Requires nothing if there are no `Questions`. Otherwise, requires a property whose type is the questions' names. */
+type FailIfAny<Questions, Property extends string> = [Questions] extends [never]
   ? unknown
-  : { questionsNotAsked: QuestionsNotAsked<Answers, Pages> };
+  : { [Name in Property]: Questions };
 
 /**
- * Creates a journey, and checks that every question is asked by at least one page. If one isn't, the compile error says
- * that `questionsNotAsked` is missing, and names the questions. Don't add that property: add a page that asks them.
+ * Creates a journey, and checks that its pages ask the same questions that are in `Answers`. If they don't, it doesn't
+ * compile, and the error says that one of these properties is missing. Its type names the questions to fix. Don't add
+ * the property: change the pages or `Answers`.
+ * - `questionsNotAsked`: these are in `Answers`, but no page asks them.
+ * - `questionsNotInJourney`: a page asks these, but they aren't in `Answers`.
  *
  * `Answers` is taken from the type of `ccd`.
  */
 export const defineJourney = <Answers, Pages extends JourneyPage<NoInfer<Answers>>[]>(
-  journey: Omit<Journey<Answers>, 'pages'> & { pages: [...Pages] } & EveryQuestionIsAsked<Answers, Pages>
+  journey: Omit<Journey<Answers>, 'pages'> & { pages: [...Pages] } & FailIfAny<
+      Exclude<keyof Answers, QuestionsOn<Pages[number]['page']>>,
+      'questionsNotAsked'
+    > &
+    FailIfAny<Exclude<QuestionsOn<Pages[number]['page']>, keyof Answers>, 'questionsNotInJourney'>
 ): Journey<Answers> => journey;

@@ -26,7 +26,7 @@ export class CcdClient {
    * could create a second one.
    */
   public async createCase(caseType: string, event: string, data: CcdData): Promise<string> {
-    return this.logErrors(async () => {
+    return this.requestAndLogErrors(async () => {
       const trigger = await this.client.get(`/case-types/${caseType}/event-triggers/${event}`);
       const response = await this.client.post(`/case-types/${caseType}/cases`, {
         data,
@@ -42,7 +42,7 @@ export class CcdClient {
    * has changed.
    */
   public async updateCase(caseId: string, event: string, data: CcdData): Promise<void> {
-    return this.logErrors(async () => {
+    return this.requestAndLogErrors(async () => {
       const trigger = await this.client.get(`/cases/${caseId}/event-triggers/${event}`);
       const body = { data, event: { id: event }, event_token: trigger.data.token };
       for (let retries = 0; ; retries++) {
@@ -63,9 +63,9 @@ export class CcdClient {
    * Makes a request to CCD. If it fails, this logs the details, then throws a new error to replace the original one.
    *
    * The original error includes the whole request, with the user's answers and access token. Those are personal, so they
-   * must not reach the logs, and whoever catches the error is likely to log it.
+   * must not reach the logs. The new error leaves them out.
    */
-  private async logErrors<T>(request: () => Promise<T>): Promise<T> {
+  private async requestAndLogErrors<T>(request: () => Promise<T>): Promise<T> {
     try {
       return await request();
     } catch (error) {

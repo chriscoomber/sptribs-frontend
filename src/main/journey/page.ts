@@ -15,13 +15,19 @@ export interface PageText {
   [name: string]: unknown;
 }
 
-/** A page that asks nothing, so it never stops users reaching later pages. */
-export interface InformationPage {
+/** What every page has. */
+interface BasePage {
   /** The whole path, including any part that the journey's pages share, such as `/parking-appeal/your-details`. */
   path: PagePath;
   text: { en: PageText; cy: PageText };
-  /** The Nunjucks template that shows the page, as a path under `src/main`. */
+  /** The name of the Nunjucks template that shows the page. */
   template: string;
+}
+
+/** A page that asks nothing, so it never stops users reaching later pages. */
+export interface InformationPage extends BasePage {
+  /** Never set. It stops a page that asks questions being used as an information page, which would skip type checks. */
+  fields?: undefined;
 }
 
 /**
@@ -30,7 +36,7 @@ export interface InformationPage {
  *
  * `Answers` has the questions on this page, and the type of each answer.
  */
-export interface QuestionPage<Answers> extends InformationPage {
+export interface QuestionPage<Answers> extends BasePage {
   /**
    * Validates what the user entered, and parses it into the answers that are kept. Errors must be an {@link ErrorCode}.
    * Answers are stored in the session as JSON, so they can't be things like a `Date`.
@@ -47,17 +53,25 @@ export const isQuestionPage = <Answers>(page: Page<Answers>): page is QuestionPa
   'schema' in page;
 
 /** Shows the title and then the questions, which is all that most pages need. */
-const DEFAULT_TEMPLATE = 'journey/page';
+const DEFAULT_TEMPLATE = 'journey-page';
 
-/** Wording for a page that asks questions. Every question needs an entry in `errors`. */
+/**
+ * Wording for a page that asks questions. Every question needs an entry in `errors`.
+ *
+ * This is only used in this file, by `defineQuestionPage`, as an extra type check.
+ */
 type QuestionPageText<Answers> = PageText & {
   errors: { [Question in keyof Answers]-?: Partial<Record<ErrorCode, string>> };
 };
 
 /**
- * Creates a page that asks questions. Give the result a type that says which of the journey's questions it asks:
+ * Creates a page that asks questions. Declare the page's answers first, and use them in the type of the page:
  *
- *     export const YOUR_NAME: QuestionPage<Pick<ParkingAnswers, 'fullName'>> = defineQuestionPage({ ... });
+ *     export interface YourNameAnswers {
+ *       fullName: string;
+ *     }
+ *
+ *     export const YOUR_NAME: QuestionPage<YourNameAnswers> = defineQuestionPage({ ... });
  *
  * It doesn't compile if a question is missing from the schema, fields or error wording, or if the Welsh text is missing
  * something that the English has. `NoInfer` is what makes English the one that Welsh is compared with.

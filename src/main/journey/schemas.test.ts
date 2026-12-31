@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { ErrorCode } from './error-codes';
-import { filledInDate, realDate, requiredText, requiredYesOrNo } from './schemas';
+import { filledInDate, realDate, requiredText, requiredYesOrNo, trimDate } from './schemas';
 
 const errorsFor = (schema: z.ZodType, answer: unknown) =>
   schema.safeParse(answer).error?.issues.map(({ message }) => message);
@@ -44,7 +44,11 @@ describe('dates', () => {
     expect(errorsFor(date, '1 2 2020')).toEqual([ErrorCode.REQUIRED]);
   });
 
-  test('removes spaces from a real date', () => {
-    expect(date.parse({ day: '1 ', month: ' 2', year: '2020' })).toEqual({ day: '1', month: '2', year: '2020' });
+  test('removes spaces', () => {
+    expect(date.transform(trimDate).parse({ day: '1 ', month: ' 2', year: '2020' })).toEqual({
+      day: '1',
+      month: '2',
+      year: '2020',
+    });
   });
 });

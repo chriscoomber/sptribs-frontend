@@ -3,7 +3,7 @@
  *
  * Answers are only ever sent to CCD. The session is where the app reads them from, so nothing converts them back.
  */
-import { InformationPage } from '../page';
+import { merge } from 'lodash';
 
 /** Values to send to CCD, by CCD field name. Null blanks a field. */
 export type CcdData = Record<string, unknown>;
@@ -12,13 +12,7 @@ export interface CcdDetails<Answers> {
   caseType: string;
   events: { create: string; update: string; submit: string };
   /**
-   * The case is created once this page is complete, with every answer so far. After that, each question page is saved as
-   * the user continues. Every user must go through this page.
-   */
-  createCaseAfter: InformationPage;
-  /**
-   * Where each answer is saved. An answer that is missing from here doesn't compile. No two answers can use the same CCD
-   * field.
+   * Where each answer is saved. An answer that is missing from here doesn't compile.
    *
    * Usually this is the name of a CCD field, and the answer is saved there as it is:
    *
@@ -29,6 +23,10 @@ export interface CcdDetails<Answers> {
    *
    *     dateOfBirth: ({ day, month, year }) => ({ appellantDateOfBirth: `${year}-${month}-${day}` })
    *     witnessName: name => ({ witness: { name } })
+   *     witnessPhoneNumber: phoneNumber => ({ witness: { phoneNumber } })
+   *
+   * As with `witness` here, several answers can be parts of one CCD field, even if they are asked on different pages. The
+   * parts are merged.
    */
   fields: { [Question in keyof Answers]-?: string | ((answer: Required<Answers>[Question]) => CcdData) };
 }
@@ -40,12 +38,28 @@ export const toCcdData = <Answers>(ccd: CcdDetails<Answers>, answers: Partial<An
     const answer = answers[question];
     const field = ccd.fields[question];
     if (answer !== undefined) {
-      Object.assign(data, typeof field === 'string' ? { [field]: answer } : field(answer));
+      merge(data, typeof field === 'string' ? { [field]: answer } : field(answer));
     }
   }
   return data;
 };
 
-/** Blanks the CCD fields that these answers were saved in. */
-export const toBlankCcdData = <Answers>(ccd: CcdDetails<Answers>, answers: Partial<Answers>): CcdData =>
-  Object.fromEntries(Object.keys(toCcdData(ccd, answers)).map(field => [field, null]));
+/**
+ * What to send to CCD after some answers change: every CCD field that they are saved in, or null for a field that no
+ * answer uses any more.
+ *
+ * CCD replaces the whole of each field that it is sent. So if a field is made from several answers, all of them have to
+ * be sent, even if only one has changed.
+ *
+ * @param answers every answer in the journey, after the change
+ * @param changed the answers that were added or removed. An answer that was replaced can be given twice: old and new.
+ */
+export const toCcdUpdate = <Answers>(
+  ccd: CcdDetails<Answers>,
+  answers: Partial<Answers>,
+  changed: Partial<Answers>[]
+): CcdData => {
+  const data = toCcdData(ccd, answers);
+  const changedFields = changed.flatMap(group => Object.keys(toCcdData(ccd, group)));
+  return Object.fromEntries(changedFields.map(field => [field, data[field] ?? null]));
+};

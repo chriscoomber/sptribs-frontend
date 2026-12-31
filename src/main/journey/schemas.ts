@@ -11,6 +11,7 @@
  */
 import { z } from 'zod';
 
+import { CaseDate } from '../app/case/case';
 import { YesOrNo } from '../app/case/definition';
 import { DateValidator, isDateInputInvalid, isDateInputNotFilled } from '../app/form/validation';
 
@@ -41,9 +42,12 @@ const dateRule = (validator: DateValidator) =>
 /** A date with something in all three boxes. */
 export const filledInDate = dateRule(isDateInputNotFilled);
 
-/** A date that exists. Spaces around the numbers are removed. Use it after {@link filledInDate}. */
-export const realDate = dateRule(isDateInputInvalid).transform(({ day, month, year }) => ({
+/** A date that exists. Use it after {@link filledInDate}. */
+export const realDate = dateRule(isDateInputInvalid);
+
+/** Removes spaces around the numbers in a date. Use it with `.transform()`, after the rules. */
+export const trimDate = ({ day, month, year }: CaseDate): CaseDate => ({
   day: day.trim(),
   month: month.trim(),
   year: year.trim(),
-}));
+});

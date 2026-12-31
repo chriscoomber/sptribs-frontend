@@ -4,11 +4,7 @@ import { ErrorCode } from './error-codes';
 import { QuestionPage, defineInformationPage, defineQuestionPage } from './page';
 import { requiredText } from './schemas';
 
-interface Answers {
-  name: string;
-  age?: string;
-}
-type NamePage = QuestionPage<Pick<Answers, 'name'>>;
+type NamePage = QuestionPage<{ name: string }>;
 
 const path = '/page';
 const schema = z.object({ name: requiredText });
@@ -20,9 +16,9 @@ test('a page uses the default template unless it has its own', () => {
   const page: NamePage = defineQuestionPage({ path, schema, fields, text });
   const ownTemplate: NamePage = defineQuestionPage({ path, schema, fields, text, template: 'name' });
 
-  expect(page.template).toBe('journey/page');
+  expect(page.template).toBe('journey-page');
   expect(ownTemplate.template).toBe('name');
-  expect(defineInformationPage({ path, text }).template).toBe('journey/page');
+  expect(defineInformationPage({ path, text }).template).toBe('journey-page');
 });
 
 /** Each of these mistakes must be a compile error. If one starts to compile, `@ts-expect-error` fails this file. */

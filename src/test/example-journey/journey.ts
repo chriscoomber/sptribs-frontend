@@ -29,6 +29,8 @@ export interface ParkingAnswers {
   hasWitness: YesOrNo;
   /** Only asked if there was a witness. */
   witnessName?: string;
+  /** Only asked if there was a witness. */
+  witnessPhoneNumber?: string;
   /** Empty if the user has nothing to add. */
   anythingElse: string;
 }
@@ -44,5 +46,8 @@ export const PARKING_APPEAL: Journey<ParkingAnswers> = defineJourney({
   ],
   checkYourAnswers: CHECK_YOUR_ANSWERS,
   confirmation: APPEAL_SUBMITTED,
+  // Until this page is complete, there is no case, and the answers are only in the session. This is the first page, so
+  // that as little as possible is lost if the session ends.
+  createCaseAfter: YOUR_DETAILS,
   ccd: PARKING_APPEAL_CCD,
 });

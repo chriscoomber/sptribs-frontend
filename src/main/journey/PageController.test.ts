@@ -41,6 +41,8 @@ const DETAILS = {
   'dateOfBirth-year': '1990',
 };
 
+const WITNESS = { witnessName: 'Jo Jones', witnessPhoneNumber: '01234 567890' };
+
 const ccd = { createCase: jest.fn(), updateCase: jest.fn() };
 const logger = { info: jest.fn(), error: jest.fn() };
 
@@ -92,7 +94,7 @@ const completeUpTo = async (lastPage: string, witness = 'Yes') => {
   const answers: [string, Record<string, string>][] = [
     [YOUR_DETAILS, DETAILS],
     [HAS_WITNESS, { hasWitness: witness }],
-    ...(witness === 'Yes' ? [[WITNESS_DETAILS, { witnessName: 'Jo Jones' }] as [string, Record<string, string>]] : []),
+    ...(witness === 'Yes' ? [[WITNESS_DETAILS, WITNESS] as [string, Record<string, string>]] : []),
     [ANYTHING_ELSE, { anythingElse: '' }],
   ];
   for (const [path, body] of answers) {
@@ -127,7 +129,7 @@ describe('PageController', () => {
     test('goes through every page in turn', async () => {
       expect(await submit(YOUR_DETAILS, DETAILS)).toBe(`${HAS_WITNESS}#`);
       expect(await submit(HAS_WITNESS, { hasWitness: 'Yes' })).toBe(`${WITNESS_DETAILS}#`);
-      expect(await submit(WITNESS_DETAILS, { witnessName: 'Jo Jones' })).toBe(`${ANYTHING_ELSE}#`);
+      expect(await submit(WITNESS_DETAILS, WITNESS)).toBe(`${ANYTHING_ELSE}#`);
       expect(await submit(ANYTHING_ELSE, { anythingElse: '' })).toBe(`${BEFORE_YOU_SUBMIT}#`);
       expect(await submit(BEFORE_YOU_SUBMIT, {})).toBe(`${CHECK_YOUR_ANSWERS}#`);
       expect((await open(CHECK_YOUR_ANSWERS)).status).toBe(200);
@@ -146,7 +148,7 @@ describe('PageController', () => {
       expect(await submit(ANYTHING_ELSE, { anythingElse: 'Hello' })).toBe(YOUR_DETAILS);
 
       await completeUpTo(HAS_WITNESS, 'No');
-      expect(await submit(WITNESS_DETAILS, { witnessName: 'Jo Jones' })).toBe(ANYTHING_ELSE);
+      expect(await submit(WITNESS_DETAILS, WITNESS)).toBe(ANYTHING_ELSE);
       expect(Object.keys(getState().accepted)).toEqual([YOUR_DETAILS, HAS_WITNESS]);
     });
 
@@ -168,9 +170,7 @@ describe('PageController', () => {
         `${WITNESS_DETAILS}?check-answers#`
       );
       expect((await open(CHECK_YOUR_ANSWERS)).redirect).toBe(WITNESS_DETAILS);
-      expect(await submit(`${WITNESS_DETAILS}?check-answers`, { witnessName: 'Jo Jones' })).toBe(
-        `${CHECK_YOUR_ANSWERS}#`
-      );
+      expect(await submit(`${WITNESS_DETAILS}?check-answers`, WITNESS)).toBe(`${CHECK_YOUR_ANSWERS}#`);
     });
 
     test('forgets answers that no longer apply, and blanks them in CCD', async () => {
@@ -186,7 +186,7 @@ describe('PageController', () => {
     test('forgets what was entered on a page that no longer applies, even if it was never accepted', async () => {
       await completeUpTo(HAS_WITNESS);
       ccd.updateCase.mockRejectedValueOnce(new Error('CCD is down'));
-      await submit(WITNESS_DETAILS, { witnessName: 'Jo Jones' });
+      await submit(WITNESS_DETAILS, WITNESS);
       expect(JSON.stringify(userSession)).toContain('Jo Jones');
 
       await submit(HAS_WITNESS, { hasWitness: 'No' });
@@ -264,7 +264,7 @@ describe('PageController', () => {
       });
       expect(ccd.updateCase.mock.calls).toEqual([
         ['1234', 'update-parking-appeal', { hasWitness: 'Yes' }],
-        ['1234', 'update-parking-appeal', { witness: { name: 'Jo Jones' } }],
+        ['1234', 'update-parking-appeal', { witness: { name: 'Jo Jones', phoneNumber: '01234 567890' } }],
       ]);
     });
 

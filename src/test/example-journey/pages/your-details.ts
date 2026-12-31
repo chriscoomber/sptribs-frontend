@@ -1,17 +1,22 @@
 import { z } from 'zod';
 
+import { CaseDate } from '../../../main/app/case/case';
 import { ErrorCode } from '../../../main/journey/error-codes';
 import { QuestionPage, defineQuestionPage } from '../../../main/journey/page';
-import { filledInDate, realDate, requiredText } from '../../../main/journey/schemas';
-import type { ParkingAnswers } from '../journey';
+import { filledInDate, realDate, requiredText, trimDate } from '../../../main/journey/schemas';
 
-/** A page with two questions. `Pick` says which of the journey's questions they are. */
-export const YOUR_DETAILS: QuestionPage<Pick<ParkingAnswers, 'fullName' | 'dateOfBirth'>> = defineQuestionPage({
+/** The questions on this page. The names and types have to match those in `ParkingAnswers`, in `journey.ts`. */
+export interface YourDetailsAnswers {
+  fullName: string;
+  dateOfBirth: CaseDate;
+}
+
+export const YOUR_DETAILS: QuestionPage<YourDetailsAnswers> = defineQuestionPage({
   path: '/parking-appeal/your-details',
   schema: z.object({
     fullName: requiredText.transform(name => name.trim()),
     // `pipe` means "and then": the date is only checked to be real once all three boxes have something in them.
-    dateOfBirth: filledInDate.pipe(realDate),
+    dateOfBirth: filledInDate.pipe(realDate).transform(trimDate),
   }),
   fields: {
     // `l` is the page's text in the user's language, along with the wording that all pages share.

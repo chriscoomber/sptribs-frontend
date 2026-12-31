@@ -9,7 +9,7 @@ const createPage = <Answers>(
   fields: QuestionPage<Answers>['fields']
 ): QuestionPage<Answers> => ({
   path: '/page',
-  template: 'journey/page',
+  template: 'journey-page',
   schema,
   fields,
   text: { en: { title: 'Page' }, cy: { title: 'Tudalen' } },

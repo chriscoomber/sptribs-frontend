@@ -16,7 +16,7 @@ const details = {
 };
 const witness = { [HAS_WITNESS.path]: { hasWitness: YesOrNo.YES } };
 const noWitness = { [HAS_WITNESS.path]: { hasWitness: YesOrNo.NO } };
-const witnessName = { [WITNESS_DETAILS.path]: { witnessName: 'Jo Jones' } };
+const witnessName = { [WITNESS_DETAILS.path]: { witnessName: 'Jo Jones', witnessPhoneNumber: '01234 567890' } };
 const nothingElse = { [ANYTHING_ELSE.path]: { anythingElse: '' } };
 
 const stateWith = (accepted: AcceptedAnswers<ParkingAnswers>, submitted = false): JourneyState<ParkingAnswers> => ({
