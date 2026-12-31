@@ -2,12 +2,6 @@
  * Runs the example journey in a real Express app with the real templates, and uses it as a browser without JavaScript
  * would. Only CCD is replaced.
  */
-import { once } from 'events';
-import { AddressInfo } from 'net';
-
-import express, { Application, urlencoded } from 'express';
-import session from 'express-session';
-
 import { PARKING_APPEAL, ParkingAnswers } from '../../test/example-journey/journey';
 import * as AnythingElse from '../../test/example-journey/pages/anything-else';
 import * as AppealSubmitted from '../../test/example-journey/pages/appeal-submitted';
@@ -16,9 +10,7 @@ import * as CheckYourAnswers from '../../test/example-journey/pages/check-your-a
 import * as HasWitness from '../../test/example-journey/pages/has-witness';
 import * as WitnessDetails from '../../test/example-journey/pages/witness-details';
 import * as YourDetails from '../../test/example-journey/pages/your-details';
-import { ErrorHandler } from '../modules/error-handler';
-import { LanguageToggle } from '../modules/i18n';
-import { Nunjucks } from '../modules/nunjucks';
+import { TestApp } from '../../test/unit/utils/testApp';
 import { generatePageContent } from '../steps/common/common.content';
 
 import * as CcdClientModule from './ccd/CcdClient';
@@ -44,51 +36,18 @@ const DETAILS = {
 const WITNESS = { witnessName: 'Jo Jones', witnessPhoneNumber: '01234 567890' };
 
 const ccd = { createCase: jest.fn(), updateCase: jest.fn() };
-const logger = { info: jest.fn(), error: jest.fn() };
 
-/** The browser's session, so that tests can look at it or change it. */
-let userSession: { journeys?: Record<string, JourneyState<ParkingAnswers>> };
-let origin: string;
-let server: ReturnType<Application['listen']>;
-
-const createApp = (): Application => {
-  const app = express();
-  app.use(urlencoded({ extended: false }));
-  new ErrorHandler().enableFor(app, logger as never);
-  new Nunjucks().enableFor(app);
-  app.use((req, res, next) => {
-    // Copied through JSON, as a real session store does.
-    const stored = JSON.parse(JSON.stringify(userSession));
-    const save = (done?: () => void) => {
-      const { save: _save, ...data } = req.session;
-      userSession = JSON.parse(JSON.stringify(data));
-      done?.();
-    };
-    req.session = { user: { id: '1' }, ...stored, save } as unknown as session.Session & session.SessionData;
-    res.on('finish', () => save());
-    next();
-  });
-  new LanguageToggle().enableFor(app);
-  app.get('/start', (req, res) => {
+const app = new TestApp<{ journeys?: Record<string, JourneyState<ParkingAnswers>> }>(express => {
+  express.get('/start', (req, res) => {
     startJourney(req.session as never, PARKING_APPEAL);
     res.redirect(YOUR_DETAILS);
   });
-  registerJourney(app, PARKING_APPEAL);
-  return app;
-};
+  registerJourney(express, PARKING_APPEAL);
+});
+const open = app.open.bind(app);
+const submit = app.submit.bind(app);
 
-const open = async (path: string): Promise<{ redirect: string | null; status: number; html: string }> => {
-  const response = await fetch(origin + path, { redirect: 'manual' });
-  return { redirect: response.headers.get('location'), status: response.status, html: await response.text() };
-};
-
-/** Submits a page, and returns where the browser is sent next. */
-const submit = async (path: string, body: Record<string, string>): Promise<string | null> => {
-  const response = await fetch(origin + path, { method: 'POST', body: new URLSearchParams(body), redirect: 'manual' });
-  return response.headers.get('location');
-};
-
-const getState = () => userSession.journeys![PARKING_APPEAL.name];
+const getState = () => app.session.journeys![PARKING_APPEAL.name];
 
 const completeUpTo = async (lastPage: string, witness = 'Yes') => {
   const answers: [string, Record<string, string>][] = [
@@ -108,19 +67,14 @@ const completeUpTo = async (lastPage: string, witness = 'Yes') => {
 describe('PageController', () => {
   beforeAll(async () => {
     jest.spyOn(CcdClientModule, 'getCcdClient').mockReturnValue(ccd as never);
-    server = createApp().listen(0);
-    await once(server, 'listening');
-    origin = `http://localhost:${(server.address() as AddressInfo).port}`;
+    await app.start();
   });
 
-  afterAll(async () => {
-    server.close();
-    await once(server, 'close');
-  });
+  afterAll(() => app.stop());
 
   beforeEach(() => {
     jest.clearAllMocks();
-    userSession = {};
+    app.session = {};
     ccd.createCase.mockResolvedValue('1234');
     ccd.updateCase.mockResolvedValue(undefined);
   });
@@ -180,17 +134,17 @@ describe('PageController', () => {
       expect(await submit(`${HAS_WITNESS}?check-answers`, { hasWitness: 'No' })).toBe(`${CHECK_YOUR_ANSWERS}#`);
       expect(ccd.updateCase).toHaveBeenCalledTimes(1);
       expect(ccd.updateCase).toHaveBeenCalledWith('1234', 'update-parking-appeal', { witness: null, hasWitness: 'No' });
-      expect(JSON.stringify(userSession)).not.toContain('Jo Jones');
+      expect(JSON.stringify(app.session)).not.toContain('Jo Jones');
     });
 
     test('forgets what was entered on a page that no longer applies, even if it was never accepted', async () => {
       await completeUpTo(HAS_WITNESS);
       ccd.updateCase.mockRejectedValueOnce(new Error('CCD is down'));
       await submit(WITNESS_DETAILS, WITNESS);
-      expect(JSON.stringify(userSession)).toContain('Jo Jones');
+      expect(JSON.stringify(app.session)).toContain('Jo Jones');
 
       await submit(HAS_WITNESS, { hasWitness: 'No' });
-      expect(JSON.stringify(userSession)).not.toContain('Jo Jones');
+      expect(JSON.stringify(app.session)).not.toContain('Jo Jones');
     });
   });
 
@@ -228,7 +182,7 @@ describe('PageController', () => {
     });
 
     test('fails, rather than show an error with no wording', async () => {
-      userSession = {};
+      app.session = {};
       await open(YOUR_DETAILS);
       getState().errors[YOUR_DETAILS] = [{ propertyName: 'fullName', errorType: ErrorCode.INVALID }];
 
@@ -249,7 +203,7 @@ describe('PageController', () => {
 
       expect(getState().caseId).toBe('1234');
       expect(getState().submitted).toBe(false);
-      expect(JSON.stringify(userSession)).not.toContain('Jo Jones');
+      expect(JSON.stringify(app.session)).not.toContain('Jo Jones');
     });
   });
 

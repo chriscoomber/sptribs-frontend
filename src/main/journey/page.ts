@@ -73,6 +73,10 @@ const DEFAULT_TEMPLATE = 'journey-page';
 /** A page's wording in one language. Labels and hints can use any other names, which `fields` and templates look up. */
 interface PageText {
   title: string;
+  /** Shown in grey under the title. */
+  hint?: string;
+  /** Shown as normal text under the title and hint. */
+  paragraphs?: string[];
   [name: string]: unknown;
 }
 

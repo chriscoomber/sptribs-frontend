@@ -5,15 +5,27 @@
  * when it fails. It goes where Zod takes a message, and replaces Zod's own message, which is in English and not suitable
  * for users.
  *
- * To use several rules on one answer, chain them with `.pipe()`. Each one only runs if those before it passed.
+ * To use several rules on one answer, chain them with `.pipe()`. Each one only runs if those before it passed. A schema can
+ * also have several rules of its own, added with `.refine()`. The user sees the error from the first one that fails.
  *
  * The rules in `app/form/validation.ts` move here once no page uses the old form code.
  */
+import { last } from 'lodash';
 import { z } from 'zod';
 
 import { CaseDate } from '../app/case/case';
 import { YesOrNo } from '../app/case/definition';
-import { DateValidator, isDateInputInvalid, isDateInputNotFilled } from '../app/form/validation';
+import {
+  DateValidator,
+  containsInvalidCharacters,
+  isDateInputInvalid,
+  isDateInputNotFilled,
+  isEmailValid,
+  isFutureDate,
+  isMarkDownLinkIncluded,
+  isObsoleteDate,
+  isPhoneNoValid,
+} from '../app/form/validation';
 
 import { ErrorCode } from './error-codes';
 
@@ -24,7 +36,27 @@ export const requiredText = z
   // The error if this check fails.
   .refine(value => value.trim() !== '', ErrorCode.REQUIRED);
 
+/** Text such as a name, which can't include a link or HTML. */
+export const requiredPlainText = requiredText
+  .refine(value => !isMarkDownLinkIncluded(value), ErrorCode.CONTAINS_MARKDOWN_LINK)
+  .refine(value => !containsInvalidCharacters(value), ErrorCode.CONTAINS_INVALID_CHARACTERS);
+
+export const requiredEmailAddress = requiredText.refine(value => !isEmailValid(value), ErrorCode.INVALID);
+
+export const requiredPhoneNumber = requiredText.refine(value => !isPhoneNoValid(value), ErrorCode.INVALID);
+
 export const requiredYesOrNo = z.enum([YesOrNo.YES, YesOrNo.NO], ErrorCode.REQUIRED);
+
+/**
+ * A single checkbox that has to be ticked, and has the value "Yes".
+ *
+ * The template for checkboxes also sends an empty value, so that something is sent when the box isn't ticked. So we get
+ * either `''` or `['', 'Yes']`, and the last value is the one that counts.
+ */
+export const requiredCheckbox = z.preprocess(
+  value => (Array.isArray(value) ? last(value) : value),
+  z.literal(YesOrNo.YES, ErrorCode.REQUIRED)
+);
 
 /** What was entered in one box of a date. A box that is missing from the request counts as empty. */
 const datePart = z.string().catch('');
@@ -44,6 +76,12 @@ export const filledInDate = dateRule(isDateInputNotFilled);
 
 /** A date that exists. Use it after {@link filledInDate}. */
 export const realDate = dateRule(isDateInputInvalid);
+
+/** A date that is today or earlier. Use it after {@link realDate}. */
+export const dateNotInFuture = dateRule(isFutureDate);
+
+/** A date in 1900 or later. Use it after {@link realDate}. */
+export const dateSince1900 = dateRule(isObsoleteDate);
 
 /** Removes spaces around the numbers in a date. Use it with `.transform()`, after the rules. */
 export const trimDate = ({ day, month, year }: CaseDate): CaseDate => ({

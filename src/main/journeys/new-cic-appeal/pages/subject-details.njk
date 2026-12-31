@@ -1,0 +1,12 @@
+{#
+  The first page of the journey, so there is nothing to go back to, unless the user came from check your answers.
+
+  This can be deleted once the Back link works out where to go by itself.
+#}
+{% extends "journey-page.njk" %}
+
+{% block backLink %}
+  {% if checkAnswers %}
+    {{ super() }}
+  {% endif %}
+{% endblock %}

@@ -37,8 +37,8 @@ describe('mistakes that do not compile', () => {
     });
     const informationPage = defineInformationPage({
       path,
-      // @ts-expect-error there is no Welsh for `line1`
-      text: { en: { title: 'Name', line1: 'Hello' }, cy: { title: 'Enw' } },
+      // @ts-expect-error there is no Welsh for `hint`
+      text: { en: { title: 'Name', hint: 'Hello' }, cy: { title: 'Enw' } },
     });
     expect([page, informationPage]).toHaveLength(2);
   });

@@ -1,7 +1,7 @@
 /**
  * How the parking appeal is saved in CCD. The names here have to match the case type's definition in CCD.
  */
-import { CcdDetails } from '../../main/journey/ccd/ccd-details';
+import { CcdDetails, toCcdDate } from '../../main/journey/ccd/ccd-details';
 
 import type { ParkingAnswers } from './journey';
 
@@ -23,9 +23,7 @@ export const PARKING_APPEAL_CCD = new CcdDetails<ParkingAnswers>({
     fullName: 'appellantName',
 
     // We keep the date as three separate numbers, as the user entered it. CCD needs it as one, such as `1980-03-27`.
-    dateOfBirth: ({ day, month, year }) => ({
-      appellantDateOfBirth: `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`,
-    }),
+    dateOfBirth: date => ({ appellantDateOfBirth: toCcdDate(date) }),
 
     // The CCD field can have the same name as the question, but it still has to be listed.
     hasWitness: 'hasWitness',
