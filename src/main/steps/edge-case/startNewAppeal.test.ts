@@ -1,4 +1,8 @@
+import config from 'config';
+
 import { mockRequest } from '../../../test/unit/utils/mockRequest';
+import { getJourneyState } from '../../journey/state';
+import { NEW_CIC_APPEAL } from '../../journeys/new-cic-appeal/journey';
 
 import { startNewAppeal } from './startNewAppeal';
 
@@ -31,5 +35,15 @@ describe('startNewAppeal', () => {
 
     expect(session.userCase).toEqual({ id: '1234', state: 'DSS_Draft', subjectFullName: 'Test Name' });
     expect(session.caseDocuments).toHaveLength(1);
+  });
+
+  test('starts the new journey if the new pages are turned on', () => {
+    const { session } = requestWithAppeal(false);
+    getJourneyState(session, NEW_CIC_APPEAL).submitted = true;
+    const getConfig = jest.spyOn(config, 'get').mockReturnValue(true);
+    startNewAppeal({ session } as any);
+    getConfig.mockRestore();
+
+    expect(getJourneyState(session, NEW_CIC_APPEAL).submitted).toBe(false);
   });
 });

@@ -14,9 +14,17 @@ export class Nunjucks {
     const authLessPath = path.join(__dirname, '..', '..', 'routes', 'authless', 'views');
     const GeneralViewPath = path.join(__dirname, '..', '..', 'views');
     const journeyPath = path.join(__dirname, '..', '..', 'journey');
+    const journeysPath = path.join(__dirname, '..', '..', 'journeys');
 
     const env = configure(
-      [path.join(__dirname, '..', '..', 'steps'), govUkFrontendPath, GeneralViewPath, authLessPath, journeyPath],
+      [
+        path.join(__dirname, '..', '..', 'steps'),
+        govUkFrontendPath,
+        GeneralViewPath,
+        authLessPath,
+        journeyPath,
+        journeysPath,
+      ],
       {
         autoescape: true,
         watch: app.locals.developmentMode,

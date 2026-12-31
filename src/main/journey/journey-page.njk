@@ -1,5 +1,5 @@
 {#
-  Shows any page of a journey: its title, up to two lines of text, and its questions. To show anything else, extend this
+  Shows any page of a journey: its title, any hint and paragraphs, and its questions. To show anything else, extend this
   in a template of the page's own.
 #}
 {% extends "common/page.njk" %}
@@ -8,10 +8,10 @@
   {% if not hasFieldPageHeading %}
     <h1 class="govuk-heading-l govuk-!-margin-bottom-2">{{ title }}</h1>
   {% endif %}
-  {% if line1 %}
-    <div class="govuk-hint">{{ line1 }}</div>
+  {% if hint %}
+    <div class="govuk-hint">{{ hint }}</div>
   {% endif %}
-  {% if line2 %}
-    <p class="govuk-body">{{ line2 }}</p>
-  {% endif %}
+  {% for paragraph in paragraphs %}
+    <p class="govuk-body">{{ paragraph }}</p>
+  {% endfor %}
 {% endblock %}

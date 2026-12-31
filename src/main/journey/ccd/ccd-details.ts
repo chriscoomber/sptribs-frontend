@@ -5,8 +5,14 @@
  */
 import { isEqual, merge } from 'lodash';
 
+import { CaseDate } from '../../app/case/case';
+
 /** Values to send to CCD, by CCD field name. Null blanks a field. */
 export type CcdData = Record<string, unknown>;
+
+/** Converts a date to the format that CCD needs, such as `1980-03-27`. */
+export const toCcdDate = ({ day, month, year }: CaseDate): string =>
+  `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
 
 /**
  * A journey's CCD case type, events and fields. It uses them to convert the journey's answers to what CCD expects.
@@ -24,7 +30,7 @@ export class CcdDetails<Answers> {
    * Use a function if CCD needs the answer in another format, or if it is part of a larger field. It returns the CCD
    * fields to save:
    *
-   *     dateOfBirth: ({ day, month, year }) => ({ appellantDateOfBirth: `${year}-${month}-${day}` })
+   *     dateOfBirth: date => ({ appellantDateOfBirth: toCcdDate(date) })
    *     witnessName: name => ({ witness: { name } })
    *     witnessPhoneNumber: phoneNumber => ({ witness: { phoneNumber } })
    *

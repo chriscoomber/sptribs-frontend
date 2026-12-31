@@ -37,3 +37,6 @@ featureFlags:
   exampleJourney:
     __name: EXAMPLE_JOURNEY_ENABLED
     __format: json
+  newCicPages:
+    __name: NEW_CIC_PAGES_ENABLED
+    __format: json

@@ -18,15 +18,17 @@ describe('registerJourneys', () => {
   afterEach(() => jest.restoreAllMocks());
 
   test('the flags are off by default', () => {
-    expect(config.get('featureFlags')).toEqual({ exampleJourney: false });
+    expect(config.get('featureFlags')).toEqual({ exampleJourney: false, newCicPages: false });
   });
 
   test.each([
-    { enabledFlag: undefined, hasExample: false },
-    { enabledFlag: 'featureFlags.exampleJourney', hasExample: true },
-  ])('adds only the journeys whose flag is on: $enabledFlag', ({ enabledFlag, hasExample }) => {
+    { enabledFlag: undefined, hasExample: false, hasNewCicPages: false },
+    { enabledFlag: 'featureFlags.exampleJourney', hasExample: true, hasNewCicPages: false },
+    { enabledFlag: 'featureFlags.newCicPages', hasExample: false, hasNewCicPages: true },
+  ])('adds only the journeys whose flag is on: $enabledFlag', ({ enabledFlag, hasExample, hasNewCicPages }) => {
     const paths = Object.keys(getHandlers(enabledFlag));
     expect(paths.includes('/parking-appeal/your-details')).toBe(hasExample);
+    expect(paths.includes('/subject-details')).toBe(hasNewCicPages);
   });
 
   test('/parking-appeal starts the example journey, even after submitting one', async () => {
