@@ -100,7 +100,7 @@ export const CHECK_YOUR_ANSWERS: CheckYourAnswersPage<CicAnswers> = defineCheckY
       },
     },
   },
-  getSections: (answers: Partial<CicAnswers>, { sections, labels, yes, no }) => {
+  getSections: (answers: Partial<CicAnswers>, { sections, labels, yes, no }, language) => {
     const hasRepresentative = answers.representation === YesOrNo.YES;
     const showYesOrNo = (answer?: YesOrNo) => (answer === YesOrNo.YES ? yes : no);
 
@@ -110,8 +110,7 @@ export const CHECK_YOUR_ANSWERS: CheckYourAnswersPage<CicAnswers> = defineCheckY
         { label: labels.fullName, answer: answers.subjectFullName, changeOn: SUBJECT_DETAILS.path },
         {
           label: labels.dateOfBirth,
-          // The month is in English on the Welsh page too, as it always has been. So is the one in the decision date.
-          answer: getFormattedDate(answers.subjectDateOfBirth),
+          answer: getFormattedDate(answers.subjectDateOfBirth, language),
           changeOn: SUBJECT_DETAILS.path,
         },
         { label: labels.emailAddress, answer: answers.subjectEmailAddress, changeOn: SUBJECT_CONTACT_DETAILS.path },
@@ -163,7 +162,7 @@ export const CHECK_YOUR_ANSWERS: CheckYourAnswersPage<CicAnswers> = defineCheckY
       rows: [
         {
           label: labels.cicaDecisionDate,
-          answer: getFormattedDate(answers.initialCicaDecisionDate),
+          answer: getFormattedDate(answers.initialCicaDecisionDate, language),
           changeOn: CICA_DECISION_DATE.path,
         },
       ],
