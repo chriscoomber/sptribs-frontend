@@ -12,7 +12,6 @@ import { generatePageContent } from '../steps/common/common.content';
 import { updateQuery } from '../steps/url-utils';
 
 import { getCcdClient } from './ccd/CcdClient';
-import { toCcdData, toCcdUpdate } from './ccd/ccd-details';
 import { readForm, validate } from './form';
 import { Journey } from './journey';
 import { Page, PagePath, QuestionPage, isQuestionPage } from './page';
@@ -138,12 +137,12 @@ export class PageController<Answers> {
     const answers = mergePages(accepted);
 
     if (caseId) {
-      await client.updateCase(caseId, ccd.events.update, toCcdUpdate(ccd, answers, changed));
+      await client.updateCase(caseId, ccd.events.update, ccd.toCcdUpdate(answers, changed));
       return caseId;
     }
 
     if (accepted[createCaseAfter.path]) {
-      return client.createCase(ccd.caseType, ccd.events.create, toCcdData(ccd, answers));
+      return client.createCase(ccd.caseType, ccd.events.create, ccd.toCcdData(answers));
     }
   }
 

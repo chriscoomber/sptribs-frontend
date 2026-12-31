@@ -5,7 +5,7 @@ import { CcdDetails } from '../../main/journey/ccd/ccd-details';
 
 import type { ParkingAnswers } from './journey';
 
-export const PARKING_APPEAL_CCD: CcdDetails<ParkingAnswers> = {
+export const PARKING_APPEAL_CCD = new CcdDetails<ParkingAnswers>({
   /** The ID of the case type. Each parking appeal is a new case of this type. */
   caseType: 'ParkingAppeal',
 
@@ -38,4 +38,4 @@ export const PARKING_APPEAL_CCD: CcdDetails<ParkingAnswers> = {
 
     anythingElse: 'otherInformation',
   },
-};
+});

@@ -74,9 +74,9 @@ describe('mistakes that do not compile', () => {
   test('an answer that is not saved in CCD, or a CCD field for a question that is not in the journey', () => {
     const { witnessName: _witnessName, ...fields } = ccd.fields;
     // @ts-expect-error `witnessName` isn't saved anywhere
-    const notSaved: CcdDetails<ParkingAnswers> = { ...ccd, fields };
+    const notSaved = new CcdDetails<ParkingAnswers>({ ...ccd, fields });
     // @ts-expect-error there is no `witnessAge`
-    const notAsked: CcdDetails<ParkingAnswers> = { ...ccd, fields: { ...ccd.fields, witnessAge: 'age' } };
+    const notAsked = new CcdDetails<ParkingAnswers>({ ...ccd, fields: { ...ccd.fields, witnessAge: 'age' } });
     expect([notSaved, notAsked]).toHaveLength(2);
   });
 });
