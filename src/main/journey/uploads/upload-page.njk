@@ -1,18 +1,21 @@
 {#
   Shows a page where users upload files: its title and paragraphs, what files are accepted, the files so far, and its
-  questions. To show something else at the top, extend this in a template of the page's own, and replace `introduction`.
+  questions.
+
+  To show anything else at the top, extend this in a template of the page's own, and replace `after_title` or
+  `after_paragraphs`. Set `titleClasses` to add classes to the title.
 #}
 {% extends "common/page.njk" %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/details/macro.njk" import govukDetails %}
 
 {% block page_content %}
-  {% block introduction %}
-    <h1 class="govuk-heading-l">{{ title }}</h1>
-    {% for paragraph in paragraphs %}
-      <p class="govuk-body">{{ paragraph }}</p>
-    {% endfor %}
-  {% endblock %}
+  <h1 class="govuk-heading-l {{ titleClasses }}">{{ title }}</h1>
+  {% block after_title %}{% endblock %}
+  {% for paragraph in paragraphs %}
+    <p class="govuk-body">{{ paragraph }}</p>
+  {% endfor %}
+  {% block after_paragraphs %}{% endblock %}
 
   {% set requirementsHtml %}
     <div class="govuk-body-s">

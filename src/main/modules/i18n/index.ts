@@ -24,12 +24,6 @@ export class LanguageToggle {
   }
 }
 
-/**
- * The language the user has chosen for the service, or English if they haven't chosen. Unlike `getPreferredLanguage`, this
- * ignores the browser's language.
- */
-export const getChosenLanguage = (req: AppRequest): Language => (req.session.lang === 'cy' ? 'cy' : 'en');
-
 /** The language to show a page in: the one just chosen, or else the one chosen earlier, or else the browser's. */
 export const getPreferredLanguage = (req: AppRequest): Language => {
   const requestedLanguage = req.query['lng'] as string;

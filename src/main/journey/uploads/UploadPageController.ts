@@ -8,13 +8,13 @@ import { z } from 'zod';
 import { AppRequest } from '../../app/controller/AppRequest';
 import { FormError } from '../../app/form/Form';
 import { PageController } from '../PageController';
+import { getCdamClient } from '../ccd/CdamClient';
 import { ErrorCode } from '../error-codes';
 import { readForm, validate } from '../form';
 import { Journey } from '../journey';
 import { Page } from '../page';
 import { JourneyState, RawInput } from '../state';
 
-import { getCdamClient } from './CdamClient';
 import { isFileOfType } from './file-types';
 import type { UploadPage, UploadedDocument } from './upload-page';
 
@@ -50,7 +50,7 @@ export class UploadPageController<Answers> extends PageController<Answers> {
     this.uploadPage = page;
   }
 
-  protected getTemplateData(state: JourneyState<Answers>): Record<string, unknown> {
+  protected getTemplateData(_req: AppRequest, state: JourneyState<Answers>): Record<string, unknown> {
     const { description } = this.uploadPage.upload;
     return {
       uploadedDocuments: this.getDocuments(state),

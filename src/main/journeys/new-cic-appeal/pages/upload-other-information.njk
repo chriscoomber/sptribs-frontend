@@ -1,12 +1,13 @@
-{# Adds examples of what to upload. #}
+{# Adds a second heading, and examples of what to upload. #}
 {% extends "uploads/upload-page.njk" %}
 
-{% block introduction %}
-  <h1 class="govuk-heading-l govuk-!-margin-bottom-2">{{ title }}</h1>
+{% set titleClasses = "govuk-!-margin-bottom-2" %}
+
+{% block after_title %}
   <h2 class="govuk-heading-m">{{ documentsTitle }}</h2>
-  {% for paragraph in paragraphs %}
-    <p class="govuk-body">{{ paragraph }}</p>
-  {% endfor %}
+{% endblock %}
+
+{% block after_paragraphs %}
   <div class="govuk-body-m">
     <ul>
       {% for example in examples %}<li>{{ example }}</li>{% endfor %}

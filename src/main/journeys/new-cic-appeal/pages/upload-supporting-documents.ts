@@ -5,7 +5,7 @@ import {
   UploadPage,
   UploadedDocument,
   defineUploadPage,
-  requiredDocuments,
+  requiredDocumentsSchema,
 } from '../../../journey/uploads/upload-page';
 
 export interface UploadSupportingDocumentsAnswers {
@@ -21,7 +21,7 @@ export const UPLOAD_SUPPORTING_DOCUMENTS: UploadPage<UploadSupportingDocumentsAn
     maxFiles: 5,
     maxFileSize: 100,
   },
-  schema: z.object({ supportingDocuments: requiredDocuments }),
+  schema: z.object({ supportingDocuments: requiredDocumentsSchema }),
   fields: { supportingDocuments: { type: 'upload', label: l => l.fileLabel } },
   text: {
     en: {

@@ -4,8 +4,7 @@
 import { pick } from 'lodash';
 
 import { AppRequest } from '../../app/controller/AppRequest';
-import { getChosenLanguage } from '../../modules/i18n';
-import type { Language } from '../../steps/common/common.content';
+import { getPreferredLanguage } from '../../modules/i18n';
 import { updateQuery } from '../../steps/url-utils';
 import { CHANGING_ANSWER, PageController, WHOLE_PAGE } from '../PageController';
 import { getCcdClient } from '../ccd/CcdClient';
@@ -14,19 +13,25 @@ import { JourneyState, finishJourney, mergePages } from '../state';
 
 import type { Row } from './check-your-answers-page';
 
-/** Lists the user's answers, then submits them. */
+/**
+ * Lists the user's answers, then submits them.
+ *
+ * `PageController` does what this page has in common with the others: sending the user elsewhere if they aren't ready for
+ * it, showing the wording and errors, saving the session, and going to the next page.
+ */
 export class CheckYourAnswersController<Answers> extends PageController<Answers> {
   constructor(journey: Journey<Answers>) {
     super(journey, journey.checkYourAnswers);
   }
 
-  protected getTemplateData(state: JourneyState<Answers>, language: Language): Record<string, unknown> {
+  protected getTemplateData(req: AppRequest, state: JourneyState<Answers>): Record<string, unknown> {
+    const language = getPreferredLanguage(req);
     const { text, getSections } = this.journey.checkYourAnswers;
     const sections = getSections(mergePages(state.accepted), language);
     return {
       sections: sections.map(({ title, rows }) => ({
         title,
-        rows: rows.map(row => toSummaryListRow(row, text[language].change as string)),
+        rows: rows.map(row => toSummaryListRow(row, text[language].change)),
       })),
     };
   }
@@ -40,7 +45,7 @@ export class CheckYourAnswersController<Answers> extends PageController<Answers>
       if (!state.caseId) {
         throw new Error('There is no case. The page in createCaseAfter must be one that every user goes through');
       }
-      const submission = ccd.toCcdSubmission(answers, state.sentCcdFields, getChosenLanguage(req));
+      const submission = ccd.toCcdSubmission(answers, state.sentCcdFields, req.session);
       await getCcdClient(req.session.user, req.locals.logger).updateCase(state.caseId, ccd.events.submit, submission);
     } catch (error) {
       req.locals.logger.error(`Error submitting ${this.journey.name}`, error);
@@ -48,7 +53,7 @@ export class CheckYourAnswersController<Answers> extends PageController<Answers>
       return false;
     }
 
-    finishJourney(state, pick(answers, confirmation.answersToShow));
+    finishJourney(state, pick(answers, confirmation.answersToKeep));
     return true;
   }
 }

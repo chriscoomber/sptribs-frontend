@@ -1,7 +1,8 @@
 /**
  * Handles requests for the confirmation page of a journey.
  */
-import type { Language } from '../../steps/common/common.content';
+import { AppRequest } from '../../app/controller/AppRequest';
+import { getPreferredLanguage } from '../../modules/i18n';
 import { PageController } from '../PageController';
 import { Journey } from '../journey';
 import { JourneyState } from '../state';
@@ -12,12 +13,11 @@ export class ConfirmationController<Answers> extends PageController<Answers> {
     super(journey, journey.confirmation);
   }
 
-  protected getTemplateData(state: JourneyState<Answers>, language: Language): Record<string, unknown> {
-    const { caseNumberSeparator } = this.journey.confirmation.text[language];
-    const groupsOfFourDigits = state.caseId?.match(/.{1,4}/g) ?? [];
+  protected getTemplateData(req: AppRequest, state: JourneyState<Answers>): Record<string, unknown> {
+    const { formatCaseNumber } = this.journey.confirmation;
     return {
       answers: state.confirmationAnswers,
-      caseNumber: groupsOfFourDigits.join(caseNumberSeparator as string),
+      caseNumber: state.caseId && formatCaseNumber(state.caseId, getPreferredLanguage(req)),
     };
   }
 }

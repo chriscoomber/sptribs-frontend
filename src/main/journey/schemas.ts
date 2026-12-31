@@ -48,7 +48,10 @@ export const optionalPlainText = z
   .refine(value => !isMarkDownLinkIncluded(value), ErrorCode.CONTAINS_MARKDOWN_LINK)
   .refine(value => !containsInvalidCharacters(value), ErrorCode.CONTAINS_INVALID_CHARACTERS);
 
-/** Text such as a name, which can't be empty, or include a link or HTML. The user only sees the first of these errors. */
+/**
+ * Text such as a name, which can't be empty, or include a link or HTML. The user only sees the first of these errors. That is
+ * different from {@link optionalPlainText}, because the old pages that these replace do the same.
+ */
 export const requiredPlainText = requiredText
   .refine(value => !isMarkDownLinkIncluded(value), { error: ErrorCode.CONTAINS_MARKDOWN_LINK, abort: true })
   .refine(value => !containsInvalidCharacters(value), { error: ErrorCode.CONTAINS_INVALID_CHARACTERS, abort: true });

@@ -1,3 +1,5 @@
+import { AppSession } from '../../app/controller/AppRequest';
+
 import { CcdDetails } from './ccd-details';
 
 interface Answers {
@@ -15,7 +17,7 @@ const ccd = new CcdDetails<Answers>({
     witnessName: name => ({ witness: { name } }),
     witnessPhoneNumber: phoneNumber => ({ witness: { phoneNumber } }),
   },
-  extraFieldsOnSubmit: language => ({ language }),
+  extraFieldsOnSubmit: session => ({ language: session.lang }),
 });
 
 const fullName = 'Sam Smith';
@@ -67,7 +69,7 @@ describe('toCcdUpdate', () => {
 
 describe('toCcdSubmission', () => {
   test('sends every answer, and blanks any other field that was sent earlier', () => {
-    expect(ccd.toCcdSubmission({ fullName }, ['appellantName', 'witness'], 'cy')).toEqual({
+    expect(ccd.toCcdSubmission({ fullName }, ['appellantName', 'witness'], { lang: 'cy' } as AppSession)).toEqual({
       appellantName: fullName,
       witness: null,
       language: 'cy',

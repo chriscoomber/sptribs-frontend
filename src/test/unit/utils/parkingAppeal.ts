@@ -1,11 +1,14 @@
 /**
- * Runs the example journey in a real Express app with the real templates, for tests of the shared journey code. Only CCD
- * and CDAM are replaced.
+ * Helpers for unit tests of the shared journey code, which use the example journey, in `src/test/example-journey`.
+ *
+ * They run it in a small Express app with the real templates, and replace CCD and CDAM with Jest mocks. So tests can check
+ * what is sent to those, and fill in several pages at once. This doesn't use the `exampleJourney` feature flag, which adds
+ * the same journey to the whole app, for developers to try in a browser.
  */
 import * as CcdClientModule from '../../../main/journey/ccd/CcdClient';
+import * as CdamClientModule from '../../../main/journey/ccd/CdamClient';
 import { registerJourney } from '../../../main/journey/register';
 import { JourneyState, startJourney } from '../../../main/journey/state';
-import * as CdamClientModule from '../../../main/journey/uploads/CdamClient';
 import { PARKING_APPEAL, ParkingAnswers } from '../../example-journey/journey';
 import { ANYTHING_ELSE } from '../../example-journey/pages/anything-else';
 import { HAS_WITNESS } from '../../example-journey/pages/has-witness';

@@ -30,7 +30,10 @@ export interface JourneyState<Answers> {
    */
   sentCcdFields: string[];
   submitted: boolean;
-  /** The few answers that the confirmation page shows. Submitting clears all the others. */
+  /**
+   * Empty until the user submits. Then it has only the answers in the confirmation page's `answersToKeep`, such as an email
+   * address, and `accepted` is cleared.
+   */
   confirmationAnswers: Partial<Answers>;
 }
 
@@ -77,8 +80,8 @@ export const startJourney = <Answers>(session: AppSession, journey: Journey<Answ
 };
 
 /**
- * Call this when the user submits the journey. It clears everything they entered, apart from what the confirmation page
- * shows.
+ * Call this once every answer has been submitted to CCD. It clears everything the user entered from the session, apart from
+ * `confirmationAnswers`, which are the ones that the confirmation page shows.
  */
 export const finishJourney = <Answers>(state: JourneyState<Answers>, confirmationAnswers: Partial<Answers>): void => {
   Object.assign(state, createState(), { caseId: state.caseId, submitted: true, confirmationAnswers });

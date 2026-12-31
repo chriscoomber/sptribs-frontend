@@ -54,7 +54,7 @@ describe('CheckYourAnswersController', () => {
       ],
     ]);
 
-    expect((await app.open(APPEAL_SUBMITTED.path)).html).toContain('1234-5678-1234-5678');
+    expect((await app.open(APPEAL_SUBMITTED.path)).html).toContain('PARKING-1234567812345678');
     expect(JSON.stringify(app.session)).not.toContain('Sam Smith');
   });
 

@@ -6,7 +6,7 @@
 import { isEqual, merge } from 'lodash';
 
 import { CaseDate } from '../../app/case/case';
-import type { Language } from '../../steps/common/common.content';
+import { AppSession } from '../../app/controller/AppRequest';
 
 /** Values to send to CCD, by CCD field name. Null blanks a field. */
 export type CcdData = Record<string, unknown>;
@@ -41,11 +41,8 @@ export class CcdDetails<Answers> {
    * parts are merged.
    */
   readonly fields: { [Question in keyof Answers]-?: string | ((answer: Required<Answers>[Question]) => CcdData) };
-  /**
-   * Any other CCD fields to save when the user submits, which aren't answers to questions. `language` is the one the user
-   * has chosen for the service.
-   */
-  readonly extraFieldsOnSubmit?: (language: Language) => CcdData;
+  /** Any other CCD fields to save when the user submits, which come from the session instead of the answers. */
+  readonly extraFieldsOnSubmit?: (session: AppSession) => CcdData;
 
   constructor(
     details: Pick<CcdDetails<Answers>, 'caseType' | 'jurisdiction' | 'events' | 'fields' | 'extraFieldsOnSubmit'>
@@ -141,7 +138,7 @@ export class CcdDetails<Answers> {
    *
    * For example, if the user first gave a witness, then said that there wasn't one:
    *
-   *     toCcdSubmission({ fullName: 'Sam Smith' }, ['appellantName', 'witness'], 'en')
+   *     toCcdSubmission({ fullName: 'Sam Smith' }, ['appellantName', 'witness'], session)
    *
    * returns:
    *
@@ -152,12 +149,12 @@ export class CcdDetails<Answers> {
    * @param answers every answer in the journey
    * @param sentFields the name of every CCD field that has been sent for this case
    */
-  toCcdSubmission(answers: Partial<Answers>, sentFields: string[], language: Language): CcdData {
+  toCcdSubmission(answers: Partial<Answers>, sentFields: string[], session: AppSession): CcdData {
     const submission: CcdData = {};
     for (const field of sentFields) {
       submission[field] = null;
     }
-    Object.assign(submission, this.toCcdData(answers), this.extraFieldsOnSubmit?.(language));
+    Object.assign(submission, this.toCcdData(answers), this.extraFieldsOnSubmit?.(session));
     return submission;
   }
 }

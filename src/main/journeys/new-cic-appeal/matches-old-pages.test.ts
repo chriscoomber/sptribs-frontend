@@ -13,9 +13,9 @@ import { CaseApi } from '../../app/case/CaseApi';
 import { CaseDocumentManagementClient } from '../../app/document/CaseDocumentManagementClient';
 import { CcdClient } from '../../journey/ccd/CcdClient';
 import * as CcdClientModule from '../../journey/ccd/CcdClient';
+import { CdamClient } from '../../journey/ccd/CdamClient';
+import * as CdamClientModule from '../../journey/ccd/CdamClient';
 import { registerJourney } from '../../journey/register';
-import { CdamClient } from '../../journey/uploads/CdamClient';
-import * as CdamClientModule from '../../journey/uploads/CdamClient';
 import { Routes } from '../../routes';
 
 import { NEW_CIC_APPEAL } from './journey';

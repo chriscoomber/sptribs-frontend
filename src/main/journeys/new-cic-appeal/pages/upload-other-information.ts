@@ -6,7 +6,7 @@ import {
   UploadPage,
   UploadedDocument,
   defineUploadPage,
-  optionalDocuments,
+  optionalDocumentsSchema,
 } from '../../../journey/uploads/upload-page';
 
 export interface UploadOtherInformationAnswers {
@@ -30,7 +30,7 @@ export const UPLOAD_OTHER_INFORMATION: UploadPage<UploadOtherInformationAnswers>
       field: { type: 'text', label: l => l.documentRelevanceLabel, hint: l => l.documentRelevanceHint },
     },
   },
-  schema: z.object({ otherInfoDocuments: optionalDocuments, additionalInformation: optionalPlainText }),
+  schema: z.object({ otherInfoDocuments: optionalDocumentsSchema, additionalInformation: optionalPlainText }),
   fields: {
     otherInfoDocuments: { type: 'upload', label: l => l.fileLabel },
     additionalInformation: {

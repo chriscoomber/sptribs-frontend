@@ -59,7 +59,7 @@ type UploadError =
   | ErrorCode.UPLOAD_FAILED;
 
 /** The wording that the template needs, as well as the title, hint and paragraphs that any page can have. */
-interface UploadPageText extends PageText {
+interface UploadPageText<Question extends string> extends PageText {
   /** The link that opens the list of requirements. */
   requirementsLabel: string;
   requirements: string[];
@@ -67,6 +67,8 @@ interface UploadPageText extends PageText {
   requirementsWarning: string;
   uploadGuidance: string;
   uploadButton: string;
+  /** `Question` is the one for the files. Any other question's errors go here too. */
+  errors: Record<Question, Record<UploadError, string>>;
 }
 
 /**
@@ -76,7 +78,7 @@ interface UploadPageText extends PageText {
 export const defineUploadPage = <
   Answers,
   Question extends keyof Answers & string,
-  Text extends QuestionPageText<Answers> & UploadPageText & { errors: Record<Question, Record<UploadError, string>> },
+  Text extends QuestionPageText<Answers> & UploadPageText<Question>,
 >(page: {
   path: PagePath;
   upload: UploadDetails<Answers> & { question: Question };
@@ -88,9 +90,9 @@ export const defineUploadPage = <
 }): UploadPage<Answers> => ({ template: 'uploads/upload-page', controller: UploadPageController, ...page });
 
 /** The files on a page. The app makes this list itself, as files are uploaded, so there is nothing in it to validate. */
-export const optionalDocuments = z.array(z.custom<UploadedDocument>());
+export const optionalDocumentsSchema = z.array(z.custom<UploadedDocument>());
 
-export const requiredDocuments = optionalDocuments.min(1, ErrorCode.REQUIRED);
+export const requiredDocumentsSchema = optionalDocumentsSchema.min(1, ErrorCode.REQUIRED);
 
 /** Converts a file to CCD's own `Document` type, which links a case to a file in CDAM. */
 export const toCcdDocument = (document: UploadedDocument): Record<string, string> => ({

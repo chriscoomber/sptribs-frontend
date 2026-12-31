@@ -6,7 +6,7 @@ import {
   UploadPage,
   UploadedDocument,
   defineUploadPage,
-  optionalDocuments,
+  optionalDocumentsSchema,
 } from '../../../main/journey/uploads/upload-page';
 
 export interface PhotosAnswers {
@@ -28,8 +28,8 @@ export const PHOTOS: UploadPage<PhotosAnswers> = defineUploadPage({
       field: { type: 'text', label: l => l.whatPhotoShowsLabel },
     },
   },
-  // If the user must upload at least one, use `requiredDocuments`, and add wording for `ErrorCode.REQUIRED`.
-  schema: z.object({ photos: optionalDocuments }),
+  // If the user must upload at least one, use `requiredDocumentsSchema`, and add wording for `ErrorCode.REQUIRED`.
+  schema: z.object({ photos: optionalDocumentsSchema }),
   fields: { photos: { type: 'upload', label: l => l.photosLabel } },
   text: {
     en: {

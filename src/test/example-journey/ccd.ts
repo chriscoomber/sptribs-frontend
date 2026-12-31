@@ -51,5 +51,5 @@ export const PARKING_APPEAL_CCD = new CcdDetails<ParkingAnswers>({
   },
 
   /** Saved with all of the answers when the user submits. This is only needed if CCD needs anything else. */
-  extraFieldsOnSubmit: language => ({ preferredLanguage: language === 'cy' ? 'Welsh' : 'English' }),
+  extraFieldsOnSubmit: session => ({ preferredLanguage: session.lang === 'cy' ? 'Welsh' : 'English' }),
 });

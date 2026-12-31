@@ -25,21 +25,22 @@ export interface Row {
 
 /** The last page before the user submits, where they can check all their answers, and change any of them. */
 export interface CheckYourAnswersPage<Answers> extends InformationPage<typeof CheckYourAnswersController> {
+  text: { en: CheckYourAnswersText; cy: CheckYourAnswersText };
   /** What to list, in order. */
   getSections: (answers: Partial<Answers>, language: Language) => Section[];
 }
 
-/** The wording that the template needs, as well as the title. */
+/** The wording that the template needs, as well as the title. The examples are from the parking appeal. */
 interface CheckYourAnswersText extends PageText {
-  /** The link to change an answer. */
+  /** The link to change an answer, such as "Change". */
   change: string;
-  /** The heading above the declaration. */
+  /** The heading above the declaration, such as "Submit your appeal". */
   submitTitle: string;
-  /** What the user confirms by submitting. */
+  /** What the user confirms by submitting, such as "By submitting this appeal, you confirm that your answers are correct." */
   declaration: string;
-  /** The wording on the button that submits the journey. */
+  /** The wording on the button that submits the journey, such as "Submit". */
   continue: string;
-  /** Shown if the journey can't be submitted. */
+  /** Shown if the journey can't be submitted, such as "Your appeal couldn’t be submitted. Try again later". */
   errorSubmitting: string;
 }
 

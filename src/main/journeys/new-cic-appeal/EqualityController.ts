@@ -14,7 +14,6 @@ import { AppRequest } from '../../app/controller/AppRequest';
 import { PageController, saveSession } from '../../journey/PageController';
 import { acceptAnswers, getNextPage, getRedirect } from '../../journey/route';
 import { JourneyState, getJourneyState, mergePages } from '../../journey/state';
-import { getChosenLanguage } from '../../modules/i18n';
 import { createToken } from '../../steps/edge-case/equality/createToken';
 
 import type { CicAnswers } from './journey';
@@ -89,7 +88,7 @@ export class EqualityController extends PageController<CicAnswers> {
       ccdCaseId: `${state.caseId}`,
       pcqId,
       partyId: `${subjectEmailAddress}`,
-      language: getChosenLanguage(req),
+      language: req.session.lang === 'cy' ? 'cy' : 'en',
       returnUrl: `${getOrigin(res)}${this.page.path}?${FINISHED}`,
       ageCheck,
     };

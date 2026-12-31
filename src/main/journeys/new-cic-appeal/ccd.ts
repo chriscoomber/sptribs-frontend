@@ -49,8 +49,9 @@ export const NEW_CIC_APPEAL_CCD = new CcdDetails<CicAnswers>({
 
     pcqId: 'dssCaseDataPcqId',
   },
-  // The language for emails about the appeal.
-  extraFieldsOnSubmit: language => ({
-    dssCaseDataLanguagePreference: language === 'cy' ? LanguagePreference.WELSH : LanguagePreference.ENGLISH,
+  // The language for emails about the appeal. It is the one the user has chosen for the service, or English if they haven't
+  // chosen. Once there is a page that asks for this, it will be an answer like any other, and go in `fields`.
+  extraFieldsOnSubmit: session => ({
+    dssCaseDataLanguagePreference: session.lang === 'cy' ? LanguagePreference.WELSH : LanguagePreference.ENGLISH,
   }),
 });

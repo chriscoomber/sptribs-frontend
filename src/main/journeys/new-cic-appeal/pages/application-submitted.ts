@@ -5,12 +5,13 @@ export const APPLICATION_SUBMITTED: ConfirmationPage<CicAnswers> = defineConfirm
   path: '/application-submitted',
   // Shows the email address, and asks for feedback.
   template: 'new-cic-appeal/pages/application-submitted',
-  answersToShow: ['subjectEmailAddress'],
+  answersToKeep: ['subjectEmailAddress'],
+  // Splits it into groups of four digits, such as `1234 - 5678 - 1234 - 5678`. In Welsh, there are no spaces.
+  formatCaseNumber: (caseId, language) => caseId.match(/.{1,4}/g)?.join(language === 'cy' ? '-' : ' - ') ?? caseId,
   text: {
     en: {
       title: 'Tribunal form sent',
       caseNumberLabel: 'HMCTS Number:',
-      caseNumberSeparator: ' - ',
       paragraphs: ['Your tribunal form and related documents have been sent.'],
       whatHappensNext: (email: string) => `An email will be sent to ${email}, that explains what happens next.`,
       feedbackTitle: 'Feedback',
@@ -22,7 +23,6 @@ export const APPLICATION_SUBMITTED: ConfirmationPage<CicAnswers> = defineConfirm
     cy: {
       title: 'Ffurflen y tribiwnlys wedi’i hanfon',
       caseNumberLabel: 'Rhif GLlTEF:',
-      caseNumberSeparator: '-',
       paragraphs: ['Mae ffurflenni’r tribiwnlys a’ch dogfennau perthnasol wedi’u hanfon.'],
       whatHappensNext: (email: string) => `Fe anfonir neges e-bost i ${email}, i esbonio beth fydd yn digwydd nesaf.`,
       feedbackTitle: 'Adborth',

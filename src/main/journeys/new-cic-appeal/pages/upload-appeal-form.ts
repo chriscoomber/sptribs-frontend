@@ -5,7 +5,7 @@ import {
   UploadPage,
   UploadedDocument,
   defineUploadPage,
-  requiredDocuments,
+  requiredDocumentsSchema,
 } from '../../../journey/uploads/upload-page';
 
 export interface UploadAppealFormAnswers {
@@ -21,7 +21,7 @@ export const UPLOAD_APPEAL_FORM: UploadPage<UploadAppealFormAnswers> = defineUpl
     maxFiles: 5,
     maxFileSize: 100,
   },
-  schema: z.object({ tribunalFormDocuments: requiredDocuments }),
+  schema: z.object({ tribunalFormDocuments: requiredDocumentsSchema }),
   fields: { tribunalFormDocuments: { type: 'upload', label: l => l.fileLabel } },
   text: {
     en: {

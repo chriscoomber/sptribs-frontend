@@ -8,7 +8,7 @@ import { AppRequest } from '../app/controller/AppRequest';
 import { PageContent } from '../app/controller/GetController';
 import { FormContent, FormError } from '../app/form/Form';
 import { getPreferredLanguage } from '../modules/i18n';
-import { Language, generatePageContent } from '../steps/common/common.content';
+import { generatePageContent } from '../steps/common/common.content';
 import { updateQuery } from '../steps/url-utils';
 
 import { getCcdClient } from './ccd/CcdClient';
@@ -81,7 +81,7 @@ export class PageController<Answers> {
 
   /** Anything that this page's template needs, on top of what `render` always gives it. */
   // eslint-disable-next-line @typescript-eslint/no-unused-vars -- for controllers that replace this
-  protected getTemplateData(_state: JourneyState<Answers>, _language: Language): Record<string, unknown> {
+  protected getTemplateData(_req: AppRequest, _state: JourneyState<Answers>): Record<string, unknown> {
     return {};
   }
 
@@ -116,7 +116,7 @@ export class PageController<Answers> {
       errors: getErrorWording(content, errors),
       htmlLang: language,
       checkAnswers: CHANGING_ANSWER in req.query,
-      ...this.getTemplateData(state, language),
+      ...this.getTemplateData(req, state),
     });
   }
 
