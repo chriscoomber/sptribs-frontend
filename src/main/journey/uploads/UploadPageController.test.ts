@@ -92,6 +92,24 @@ describe('UploadPageController', () => {
       expect(await openPage()).toContain('value="My car"');
     });
 
+    test('a file with several problems, showing them all in the summary and next to the box', async () => {
+      await upload(new File([new Uint8Array(1024 * 1024 + 1)], 'big.pdf', { type: 'application/pdf' }));
+
+      const html = await openPage();
+      for (const error of [ErrorCode.FILE_TOO_BIG, ErrorCode.WRONG_FILE_TYPE]) {
+        expect(html.split(wordingFor(error))).toHaveLength(3);
+      }
+    });
+
+    test('a description with several problems, showing them all in the summary and next to the box', async () => {
+      await upload(jpg(), '<b>[My car](https://example.com)</b>');
+
+      const html = await openPage();
+      for (const error of [ErrorCode.CONTAINS_MARKDOWN_LINK, ErrorCode.CONTAINS_INVALID_CHARACTERS]) {
+        expect(html.split(wordingFor(error, 'whatPhotoShows'))).toHaveLength(3);
+      }
+    });
+
     test('a file of the biggest size is accepted', async () => {
       await upload(jpg('big.jpg', 1024 * 1024));
       expect(await listedFiles()).toEqual(['big.jpg']);

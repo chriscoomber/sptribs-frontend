@@ -20,7 +20,7 @@ export const toCcdDate = ({ day, month, year }: CaseDate): string =>
  */
 export class CcdDetails<Answers> {
   readonly caseType: string;
-  /** The CCD jurisdiction that the case type belongs to. Uploaded files are stored under it. */
+  /** The CCD jurisdiction that the case type belongs to. Only needed for uploading files, to say which cases they are for. */
   readonly jurisdiction: string;
   readonly events: { create: string; update: string; submit: string };
   /**

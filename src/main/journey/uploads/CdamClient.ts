@@ -14,14 +14,17 @@ import { requestAndLogErrors } from '../ccd/request-and-log-errors';
 
 import { UploadedDocument } from './upload-page';
 
-/** Uses CDAM, the HMCTS service that stores documents, on behalf of the signed-in user. */
+/**
+ * Uses CDAM (Case Document Access Management) on behalf of the signed-in user. It is the HMCTS service that stores the
+ * files for CCD cases, and controls who can open them. The case in CCD only holds a link to each file.
+ */
 export class CdamClient {
   constructor(
     private readonly client: AxiosInstance,
     private readonly logger: LoggerInstance
   ) {}
 
-  /** CDAM only lets a file be added to cases of the type given here. */
+  /** `caseType` and `jurisdiction` are the CCD ones for the case that the file will be added to. */
   public async upload(file: UploadedFile, caseType: string, jurisdiction: string): Promise<UploadedDocument> {
     const form = new FormData();
     form.append('caseTypeId', caseType);

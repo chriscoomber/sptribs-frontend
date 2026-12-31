@@ -146,12 +146,16 @@ export class UploadPageController<Answers> extends PageController<Answers> {
       state.errors[path] = [this.createFileError(ErrorCode.TOO_MANY_FILES, FILE_LIST_ID)];
       return;
     }
+
+    const errors: FormError[] = [];
     if (file.size > upload.maxFileSize * BYTES_PER_MEGABYTE) {
-      state.errors[path] = [this.createFileError(ErrorCode.FILE_TOO_BIG)];
-      return;
+      errors.push(this.createFileError(ErrorCode.FILE_TOO_BIG));
     }
     if (!isFileOfType(file.mimetype, upload.fileTypes)) {
-      state.errors[path] = [this.createFileError(ErrorCode.WRONG_FILE_TYPE)];
+      errors.push(this.createFileError(ErrorCode.WRONG_FILE_TYPE));
+    }
+    if (errors.length > 0) {
+      state.errors[path] = errors;
       return;
     }
 

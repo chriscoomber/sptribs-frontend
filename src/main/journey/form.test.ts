@@ -55,10 +55,11 @@ describe('validate', () => {
     expect(validate(page, { name: 'Sam', agree: 'Yes' })).toEqual({ answers: { name: 'SAM', agree: 'Yes' } });
   });
 
-  test('returns only the first error for each question', () => {
+  test('returns every error that the schema gives, in order', () => {
     expect(validate(page, { name: '' })).toEqual({
       errors: [
         { propertyName: 'name', errorType: ErrorCode.REQUIRED },
+        { propertyName: 'name', errorType: ErrorCode.INVALID },
         { propertyName: 'agree', errorType: ErrorCode.NOT_SELECTED },
       ],
     });

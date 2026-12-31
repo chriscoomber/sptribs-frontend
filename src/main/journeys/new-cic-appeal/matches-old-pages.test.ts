@@ -368,7 +368,7 @@ describe('the new CIC pages match the old ones', () => {
     });
 
     test.each(['en', 'cy'])('shows and saves the same (%s)', async language => {
-      for (const text of ['<b>', '[a](https://example.com)']) {
+      for (const text of ['<b>', '[a](https://example.com)', '<b>[a](https://example.com)</b>']) {
         const wrong = { additionalInformation: text, documentRelevance: text };
         await uploadToBoth('/upload-other-information', { ...wrong, saveAndContinue: 'true' });
         await expectSameContents(`/upload-other-information?lng=${language}`);

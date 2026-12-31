@@ -5,8 +5,11 @@
  * when it fails. It goes where Zod takes a message, and replaces Zod's own message, which is in English and not suitable
  * for users.
  *
- * To use several rules on one answer, chain them with `.pipe()`. Each one only runs if those before it passed. A schema can
- * also have several rules of its own, added with `.refine()`. The user sees the error from the first one that fails.
+ * A schema can have several rules, added with `.refine()`. The user sees an error for each one that fails. If a rule has
+ * `abort: true` and it fails, the rules after it don't run. For example, an empty email address is only reported as missing,
+ * and not as being in the wrong format too.
+ *
+ * To use several schemas on one answer, chain them with `.pipe()`. Each one only runs if those before it passed.
  *
  * The rules in `app/form/validation.ts` move here once no page uses the old form code.
  */
@@ -34,19 +37,21 @@ export const requiredText = z
   // The error if there is no answer, or it isn't text.
   .string(ErrorCode.REQUIRED)
   // The error if this check fails.
-  .refine(value => value.trim() !== '', ErrorCode.REQUIRED);
+  .refine(value => value.trim() !== '', { error: ErrorCode.REQUIRED, abort: true });
 
 /**
  * Text that can be empty, but can't include a link or HTML. Browsers send a text box even when it's empty, so there is only
- * no answer at all if the request didn't come from our page.
+ * no answer at all if the request didn't come from our page. If it includes both, the user sees both errors.
  */
 export const optionalPlainText = z
   .string(ErrorCode.REQUIRED)
   .refine(value => !isMarkDownLinkIncluded(value), ErrorCode.CONTAINS_MARKDOWN_LINK)
   .refine(value => !containsInvalidCharacters(value), ErrorCode.CONTAINS_INVALID_CHARACTERS);
 
-/** Text such as a name, which can't be empty, or include a link or HTML. */
-export const requiredPlainText = optionalPlainText.refine(value => value.trim() !== '', ErrorCode.REQUIRED);
+/** Text such as a name, which can't be empty, or include a link or HTML. The user only sees the first of these errors. */
+export const requiredPlainText = requiredText
+  .refine(value => !isMarkDownLinkIncluded(value), { error: ErrorCode.CONTAINS_MARKDOWN_LINK, abort: true })
+  .refine(value => !containsInvalidCharacters(value), { error: ErrorCode.CONTAINS_INVALID_CHARACTERS, abort: true });
 
 export const requiredEmailAddress = requiredText.refine(value => !isEmailValid(value), ErrorCode.INVALID);
 

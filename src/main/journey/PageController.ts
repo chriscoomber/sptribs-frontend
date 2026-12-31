@@ -219,16 +219,18 @@ export class PageController<Answers> {
  * It looks in the page's `errors` for that question, then in the rest of the page's text, then in the wording that all
  * pages share. `content` already has the last two combined.
  */
-const getErrorWording = (content: PageContent, errors: FormError[]): Record<string, Record<string, unknown>> =>
-  Object.fromEntries(
-    errors.map(({ propertyName, errorType }) => {
-      const wording = get(content.errors, [propertyName, errorType]) ?? content[errorType];
-      if (!wording) {
-        throw new Error(`There is no wording for the error "${errorType}" on the question "${propertyName}"`);
-      }
-      return [propertyName, { [errorType]: wording }];
-    })
-  );
+const getErrorWording = (content: PageContent, errors: FormError[]): Record<string, Record<string, unknown>> => {
+  const wordingByQuestion: Record<string, Record<string, unknown>> = {};
+  for (const { propertyName, errorType } of errors) {
+    const wording = get(content.errors, [propertyName, errorType]) ?? content[errorType];
+    if (!wording) {
+      throw new Error(`There is no wording for the error "${errorType}" on the question "${propertyName}"`);
+    }
+    // A question can have several errors, so this adds to any that are already there.
+    wordingByQuestion[propertyName] = { ...wordingByQuestion[propertyName], [errorType]: wording };
+  }
+  return wordingByQuestion;
+};
 
 /** The next page must not be requested until the session is saved, or it could be shown with the old answers. */
 export const saveSession = (req: AppRequest): Promise<void> =>

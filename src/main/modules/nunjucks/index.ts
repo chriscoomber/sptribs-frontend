@@ -2,6 +2,7 @@ import path from 'path';
 
 import config from 'config';
 import express from 'express';
+import { escape } from 'lodash';
 import { configure, runtime } from 'nunjucks';
 
 import { FormError, FormInput } from '../../app/form/Form';
@@ -36,18 +37,19 @@ export class Nunjucks {
       return typeof prop === 'function' ? prop(this.ctx) : prop;
     });
 
-    env.addGlobal('getError', function (fieldName: string): { text?: string } | boolean {
+    /** The error message to show next to a question. If it has several errors, they are shown on separate lines. */
+    env.addGlobal('getError', function (fieldName: string): { html: string } | false {
       const { sessionErrors, errors } = this.ctx;
       if (!sessionErrors?.length) {
         return false;
       }
 
-      const fieldError = sessionErrors.find(error => error.propertyName === fieldName);
-      if (!fieldError) {
+      const fieldErrors = sessionErrors.filter(error => error.propertyName === fieldName);
+      if (fieldErrors.length === 0) {
         return false;
       }
 
-      return { text: errors[fieldName][fieldError.errorType] };
+      return { html: fieldErrors.map(error => escape(errors[fieldName][error.errorType])).join('<br>') };
     });
 
     env.addGlobal(
