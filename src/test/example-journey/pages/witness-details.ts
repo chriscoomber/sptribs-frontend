@@ -1,11 +1,12 @@
 import { z } from 'zod';
 
-import { ErrorCode } from '../../../../main/journey/error-codes';
-import { definePage } from '../../../../main/journey/page';
-import { requiredText } from '../../../../main/journey/schemas';
+import { ErrorCode } from '../../../main/journey/error-codes';
+import { QuestionPage, defineQuestionPage } from '../../../main/journey/page';
+import { requiredText } from '../../../main/journey/schemas';
+import type { ParkingAnswers } from '../journey';
 
-export const witnessDetails = definePage({
-  url: '/parking-appeal/witness-details',
+export const WITNESS_DETAILS: QuestionPage<Pick<ParkingAnswers, 'witnessName'>> = defineQuestionPage({
+  path: '/parking-appeal/witness-details',
   schema: z.object({ witnessName: requiredText }),
   fields: { witnessName: { type: 'text', label: l => l.witnessNameLabel } },
   text: {

@@ -15,7 +15,7 @@
     hint: {
       html: getContent(field.hint)
     } if field.hint else undefined,
-    items: formItems(fieldName, field.values, userCase[fieldName]),
+    items: formItems(fieldName, field.values, answers[fieldName]),
     errorMessage: getError(fieldName),
     formGroup: {
       classes: "hidden " + field.id if field.hidden else field.id

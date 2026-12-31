@@ -1,3 +1,6 @@
+/**
+ * Sends a journey's answers to CCD.
+ */
 import axios, { AxiosError, AxiosInstance } from 'axios';
 import config from 'config';
 import { LoggerInstance } from 'winston';
@@ -16,7 +19,12 @@ export class CcdClient {
     private readonly logger: LoggerInstance
   ) {}
 
-  /** Returns the ID of the new case. */
+  /**
+   * Returns the ID of the new case.
+   *
+   * Unlike an update, this isn't tried again if CCD times out. CCD might have created the case anyway, and trying again
+   * could create a second one.
+   */
   public async createCase(caseType: string, event: string, data: CcdData): Promise<string> {
     return this.logErrors(async () => {
       const trigger = await this.client.get(`/case-types/${caseType}/event-triggers/${event}`);
@@ -29,6 +37,10 @@ export class CcdClient {
     });
   }
 
+  /**
+   * Tries again if CCD times out. That can't save the same change twice, because CCD refuses an event token once the case
+   * has changed.
+   */
   public async updateCase(caseId: string, event: string, data: CcdData): Promise<void> {
     return this.logErrors(async () => {
       const trigger = await this.client.get(`/cases/${caseId}/event-triggers/${event}`);
@@ -47,7 +59,12 @@ export class CcdClient {
     });
   }
 
-  /** Logs a failed request without the answers that were in it, then throws a new error that doesn't have them either. */
+  /**
+   * Makes a request to CCD. If it fails, this logs the details, then throws a new error to replace the original one.
+   *
+   * The original error includes the whole request, with the user's answers and access token. Those are personal, so they
+   * must not reach the logs, and whoever catches the error is likely to log it.
+   */
   private async logErrors<T>(request: () => Promise<T>): Promise<T> {
     try {
       return await request();
@@ -69,6 +86,7 @@ export const getCcdClient = (user: UserDetails, logger: LoggerInstance): CcdClie
         ServiceAuthorization: getServiceAuthToken(),
         Accept: '*/*',
         'Content-Type': 'application/json',
+        // CCD's name for its v2 API. It rejects these requests without this header.
         experimental: 'true',
       },
     }),

@@ -1,6 +1,14 @@
 /**
- * Every way an answer can be wrong. Validation returns one of these, and each page has English and Welsh wording for the
- * ones it uses.
+ * The error codes that validation can return, which pages turn into wording.
+ */
+
+/**
+ * Every way an answer can be wrong.
+ *
+ * Each question's wording for these is in its page's text, under `errors`, then the question's name. If a question has no
+ * wording for a code, the wording with that name in `steps/common/common.content.ts` is used. Only `required` has any
+ * there. If there is no wording in either place, showing the error fails, so give each question wording for every code
+ * that its schema can return. TypeScript can't check this.
  */
 export enum ErrorCode {
   REQUIRED = 'required',
@@ -20,3 +28,5 @@ export enum ErrorCode {
   INVALID_DATE_IN_FUTURE = 'invalidDateInFuture',
   INVALID_DATE_OBSOLETE = 'invalidDateObsolete',
 }
+
+export const isErrorCode = (value: string): value is ErrorCode => Object.values<string>(ErrorCode).includes(value);

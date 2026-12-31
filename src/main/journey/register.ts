@@ -1,15 +1,27 @@
-import { Application } from 'express';
+/**
+ * Adds journeys to the app.
+ */
+import { Application, Response } from 'express';
+
+import { AppRequest } from '../app/controller/AppRequest';
 
 import { PageController } from './PageController';
 import { Journey } from './journey';
 
 /** Adds every page of a journey to the app. */
-export const registerJourney = (app: Application, journey: Journey): void => {
+export const registerJourney = <Answers>(app: Application, journey: Journey<Answers>): void => {
   const { errorHandler } = app.locals;
+  const pages = [...journey.pages.map(entry => entry.page), journey.checkYourAnswers, journey.confirmation];
 
-  for (const page of [...journey.pages.map(entry => entry.page), journey.confirmation]) {
+  for (const page of pages) {
     const controller = new PageController(journey, page);
-    app.get(page.url, errorHandler(controller.get));
-    app.post(page.url, errorHandler(controller.post));
+    app.get(
+      page.path,
+      errorHandler((req: AppRequest, res: Response) => controller.get(req, res))
+    );
+    app.post(
+      page.path,
+      errorHandler((req: AppRequest, res: Response) => controller.post(req, res))
+    );
   }
 };

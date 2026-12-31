@@ -1,29 +1,38 @@
+/**
+ * Runs the example journey in a real Express app with the real templates, and uses it as a browser without JavaScript
+ * would. Only CCD is replaced.
+ */
 import { once } from 'events';
 import { AddressInfo } from 'net';
 
 import express, { Application, urlencoded } from 'express';
 import session from 'express-session';
 
-import { parkingAppeal } from '../../test/example-journey/journey';
+import { PARKING_APPEAL, ParkingAnswers } from '../../test/example-journey/journey';
+import * as AnythingElse from '../../test/example-journey/pages/anything-else';
+import * as AppealSubmitted from '../../test/example-journey/pages/appeal-submitted';
+import * as BeforeYouSubmit from '../../test/example-journey/pages/before-you-submit';
+import * as CheckYourAnswers from '../../test/example-journey/pages/check-your-answers';
+import * as HasWitness from '../../test/example-journey/pages/has-witness';
+import * as WitnessDetails from '../../test/example-journey/pages/witness-details';
+import * as YourDetails from '../../test/example-journey/pages/your-details';
 import { ErrorHandler } from '../modules/error-handler';
 import { LanguageToggle } from '../modules/i18n';
 import { Nunjucks } from '../modules/nunjucks';
+import { generatePageContent } from '../steps/common/common.content';
 
 import * as CcdClientModule from './ccd/CcdClient';
+import { ErrorCode } from './error-codes';
 import { registerJourney } from './register';
 import { JourneyState, startJourney } from './state';
 
-/**
- * Runs the example journey in a real Express app with the real templates, and uses it as a browser without JavaScript
- * would. Only CCD is replaced.
- */
-const YOUR_DETAILS = '/parking-appeal/your-details';
-const HAS_WITNESS = '/parking-appeal/has-witness';
-const WITNESS_DETAILS = '/parking-appeal/witness-details';
-const ANYTHING_ELSE = '/parking-appeal/anything-else';
-const BEFORE_YOU_SUBMIT = '/parking-appeal/before-you-submit';
-const CHECK_YOUR_ANSWERS = '/parking-appeal/check-your-answers';
-const APPEAL_SUBMITTED = '/parking-appeal/appeal-submitted';
+const YOUR_DETAILS = YourDetails.YOUR_DETAILS.path;
+const HAS_WITNESS = HasWitness.HAS_WITNESS.path;
+const WITNESS_DETAILS = WitnessDetails.WITNESS_DETAILS.path;
+const ANYTHING_ELSE = AnythingElse.ANYTHING_ELSE.path;
+const BEFORE_YOU_SUBMIT = BeforeYouSubmit.BEFORE_YOU_SUBMIT.path;
+const CHECK_YOUR_ANSWERS = CheckYourAnswers.CHECK_YOUR_ANSWERS.path;
+const APPEAL_SUBMITTED = AppealSubmitted.APPEAL_SUBMITTED.path;
 
 const DETAILS = {
   fullName: 'Sam Smith',
@@ -36,7 +45,7 @@ const ccd = { createCase: jest.fn(), updateCase: jest.fn() };
 const logger = { info: jest.fn(), error: jest.fn() };
 
 /** The browser's session, so that tests can look at it or change it. */
-let userSession: { journeys?: Record<string, JourneyState> };
+let userSession: { journeys?: Record<string, JourneyState<ParkingAnswers>> };
 let origin: string;
 let server: ReturnType<Application['listen']>;
 
@@ -59,10 +68,10 @@ const createApp = (): Application => {
   });
   new LanguageToggle().enableFor(app);
   app.get('/start', (req, res) => {
-    startJourney(req.session as never, parkingAppeal);
+    startJourney(req.session as never, PARKING_APPEAL);
     res.redirect(YOUR_DETAILS);
   });
-  registerJourney(app, parkingAppeal);
+  registerJourney(app, PARKING_APPEAL);
   return app;
 };
 
@@ -77,7 +86,7 @@ const submit = async (path: string, body: Record<string, string>): Promise<strin
   return response.headers.get('location');
 };
 
-const getState = () => userSession.journeys![parkingAppeal.name];
+const getState = () => userSession.journeys![PARKING_APPEAL.name];
 
 const completeUpTo = async (lastPage: string, witness = 'Yes') => {
   const answers: [string, Record<string, string>][] = [
@@ -174,7 +183,7 @@ describe('PageController', () => {
       expect(JSON.stringify(userSession)).not.toContain('Jo Jones');
     });
 
-    test('forgets what was typed on a page that no longer applies, even if it was never accepted', async () => {
+    test('forgets what was entered on a page that no longer applies, even if it was never accepted', async () => {
       await completeUpTo(HAS_WITNESS);
       ccd.updateCase.mockRejectedValueOnce(new Error('CCD is down'));
       await submit(WITNESS_DETAILS, { witnessName: 'Jo Jones' });
@@ -185,8 +194,8 @@ describe('PageController', () => {
     });
   });
 
-  describe('typed input and accepted answers', () => {
-    test('shows what was typed, and keeps the tidied answer separately', async () => {
+  describe('raw input and accepted answers', () => {
+    test('shows what the user entered, and keeps the parsed answer separately', async () => {
       await submit(YOUR_DETAILS, { ...DETAILS, fullName: '  Sam Smith ' });
 
       expect(getState().accepted[YOUR_DETAILS].fullName).toBe('Sam Smith');
@@ -195,12 +204,12 @@ describe('PageController', () => {
       expect(html).toContain('value="1990"');
     });
 
-    test('shows errors once, and keeps what was typed', async () => {
+    test('shows errors once, and keeps what the user entered', async () => {
       const body = { ...DETAILS, fullName: '', 'dateOfBirth-day': '' };
       expect(await submit(`${YOUR_DETAILS}?check-answers`, body)).toBe(`${YOUR_DETAILS}?check-answers#`);
 
       const { html } = await open(YOUR_DETAILS);
-      const { fullName, dateOfBirth } = parkingAppeal.pages[0].page.text.en.errors as Record<string, never>;
+      const { fullName, dateOfBirth } = YourDetails.YOUR_DETAILS.text.en.errors as Record<string, never>;
       expect(html).toContain('href="#fullName"');
       expect(html).toContain(fullName['required']);
       expect(html).toContain('href="#dateOfBirth-day"');
@@ -208,6 +217,23 @@ describe('PageController', () => {
       expect(html).toContain('value="1990"');
 
       expect((await open(YOUR_DETAILS)).html).not.toContain('href="#fullName"');
+    });
+
+    test('uses the wording that all pages share for an error the page has no wording for', async () => {
+      await completeUpTo(HAS_WITNESS, 'No');
+      await submit(ANYTHING_ELSE, {});
+
+      const { required } = generatePageContent({ language: 'en' });
+      expect((await open(ANYTHING_ELSE)).html).toContain(`<a href="#anythingElse">${required}</a>`);
+    });
+
+    test('fails, rather than show an error with no wording', async () => {
+      userSession = {};
+      await open(YOUR_DETAILS);
+      getState().errors[YOUR_DETAILS] = [{ propertyName: 'fullName', errorType: ErrorCode.INVALID }];
+
+      expect((await open(YOUR_DETAILS)).status).toBe(500);
+      expect((await open(YOUR_DETAILS)).status).toBe(200);
     });
 
     test('a mistake does not replace an accepted answer', async () => {
@@ -272,7 +298,7 @@ describe('PageController', () => {
     expect((await open(APPEAL_SUBMITTED)).status).toBe(200);
 
     await open('/start');
-    expect(getState()).toEqual({ typed: {}, accepted: {}, errors: {}, submitted: false });
+    expect(getState()).toEqual({ rawInput: {}, accepted: {}, errors: {}, submitted: false });
     expect((await open(YOUR_DETAILS)).status).toBe(200);
   });
 
@@ -283,7 +309,7 @@ describe('PageController', () => {
   });
 
   test('shows pages in Welsh', async () => {
-    const { title } = parkingAppeal.pages[0].page.text.cy;
+    const { title } = YourDetails.YOUR_DETAILS.text.cy;
     expect((await open(YOUR_DETAILS)).html).not.toContain(title);
     expect((await open(`${YOUR_DETAILS}?lng=cy`)).html).toContain(title);
     expect((await open(YOUR_DETAILS)).html).toContain(title);

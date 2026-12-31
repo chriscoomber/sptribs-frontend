@@ -1,3 +1,5 @@
+{# Journeys give the answers to fill in as `answers`. Older pages still give them as `userCase`. #}
+{% set answers = answers or userCase %}
 {% for fieldName, field in form.fields %}
   {% set labelClasses %}{% if field.labelSize !== null %}govuk-label--{{ field.labelSize if field.labelSize else "m" }}{% endif %}{% endset %}
   {% include "./fields/" + field.type + ".njk" %}

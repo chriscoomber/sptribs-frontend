@@ -1,13 +1,18 @@
 import { z } from 'zod';
 
-import { ErrorCode } from '../../../../main/journey/error-codes';
-import { definePage } from '../../../../main/journey/page';
+import { ErrorCode } from '../../../main/journey/error-codes';
+import { QuestionPage, defineQuestionPage } from '../../../main/journey/page';
+import type { ParkingAnswers } from '../journey';
 
 /** This question is optional, but the user still has to see the page before they can submit. */
-export const anythingElse = definePage({
-  url: '/parking-appeal/anything-else',
+export const ANYTHING_ELSE: QuestionPage<Pick<ParkingAnswers, 'anythingElse'>> = defineQuestionPage({
+  path: '/parking-appeal/anything-else',
   schema: z.object({
-    anythingElse: z.string({ error: ErrorCode.INVALID }).regex(/^[^<>]*$/, ErrorCode.CONTAINS_INVALID_CHARACTERS),
+    anythingElse: z
+      // Browsers send a text box even when it's empty, so this error only happens if the request didn't come from our
+      // page. It has no wording below, so the wording that all pages share for `required` would be used.
+      .string(ErrorCode.REQUIRED)
+      .regex(/^[^<>]*$/, ErrorCode.CONTAINS_INVALID_CHARACTERS),
   }),
   fields: { anythingElse: { type: 'textarea', label: l => l.anythingElseLabel } },
   text: {

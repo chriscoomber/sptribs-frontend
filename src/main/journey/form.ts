@@ -1,47 +1,59 @@
-import { FormError, FormField } from '../app/form/Form';
+/**
+ * Reads and validates what a user submits on a page.
+ */
+import { FormError } from '../app/form/Form';
 
-import { ErrorCode } from './error-codes';
+import { isErrorCode } from './error-codes';
 import { QuestionPage } from './page';
-import { AcceptedAnswers, TypedInput } from './state';
+import { RawInput } from './state';
 
-const DATE_PARTS = ['day', 'month', 'year'];
+/** Picks out what was sent for each question on the page. Anything else in the POST request is ignored. */
+export const readForm = <Answers>(page: QuestionPage<Answers>, body: Record<string, unknown>): RawInput =>
+  Object.fromEntries(Object.keys(page.fields).map(question => [question, readAnswer(question, body)]));
 
-/** Picks out what was sent for each question on the page. Anything else in the request is dropped. */
-export const readForm = (page: QuestionPage, body: Record<string, unknown>): TypedInput =>
-  Object.fromEntries(Object.entries(page.fields).map(([name, field]) => [name, readField(name, field, body)]));
+/**
+ * Some questions have several boxes, and the browser sends each one separately. They are put together here, so `born-day`
+ * and `born-month` become `born: { day, month }`.
+ */
+const readAnswer = (question: string, body: Record<string, unknown>): unknown => {
+  const prefix = `${question}-`;
+  const parts = Object.entries(body)
+    .filter(([name]) => name.startsWith(prefix))
+    .map(([name, value]) => [name.slice(prefix.length), value]);
 
-const readField = (name: string, field: FormField, body: Record<string, unknown>): unknown => {
-  switch (field.type) {
-    case 'date':
-      // The browser sends one value for each box, such as `dateOfBirth-day`.
-      return Object.fromEntries(DATE_PARTS.map(part => [part, body[`${name}-${part}`] ?? '']));
-    default:
-      return body[name];
-  }
+  return parts.length > 0 ? Object.fromEntries(parts) : body[question];
 };
 
-type ValidationResult = { answers: AcceptedAnswers; errors?: undefined } | { answers?: undefined; errors: FormError[] };
-
-/** Checks what was typed against the page's schema. Returns the answers to keep, or the first error for each question. */
-export const validate = (page: QuestionPage, typed: TypedInput): ValidationResult => {
-  const result = page.schema.safeParse(typed);
+/**
+ * Validates the raw input with the page's schema. Returns either the answers to keep, or the errors to show.
+ *
+ * There is at most one error for each question: the first one that its schema finds. For example, an empty answer is only
+ * reported as missing, and not as being in the wrong format too.
+ */
+export const validate = <Answers>(
+  page: QuestionPage<Answers>,
+  rawInput: RawInput
+): { answers: Answers } | { errors: FormError[] } => {
+  const result = page.schema.safeParse(rawInput);
   if (result.success) {
     return { answers: result.data };
   }
 
-  const errors = new Map<string, FormError>();
-  for (const { path, message } of result.error.issues) {
-    const [question, part] = path.map(String);
-    if (!Object.values<string>(ErrorCode).includes(message)) {
-      throw new Error(`The schema for ${question} on ${page.url} returned "${message}", which is not an ErrorCode`);
+  const errors: FormError[] = [];
+  for (const issue of result.error.issues) {
+    const propertyName = String(issue.path[0]);
+    // Zod's own `issue.code` has a fixed set of values, such as `invalid_type`, so schemas give our code as the message.
+    const errorType = issue.message;
+    if (!isErrorCode(errorType)) {
+      throw new Error(
+        `The schema for ${propertyName} on ${page.path} returned "${errorType}", which is not an ErrorCode`
+      );
     }
 
-    const error = errors.get(question) ?? { propertyName: question, errorType: message };
-    if (part && error.errorType === message) {
-      // The error is about part of the answer, such as the day in a date, so highlight only that.
-      error.subitemNames = [...(error.subitemNames ?? []), part];
+    if (!errors.some(error => error.propertyName === propertyName)) {
+      const subitemNames = issue.code === 'custom' ? issue.params?.subitemNames : undefined;
+      errors.push({ propertyName, errorType, ...(subitemNames && { subitemNames }) });
     }
-    errors.set(question, error);
   }
-  return { errors: [...errors.values()] };
+  return { errors };
 };

@@ -2,36 +2,47 @@
  * A made-up journey for appealing a parking fine. It shows how to add a new type of appeal, and the tests for the shared
  * journey code use it. It isn't part of the app.
  *
- * A real journey has the same files, in a folder under `src/main/journeys`.
+ * A real journey has the same files, in a folder under `src/main/journeys`. Start with this file, which is an overview of
+ * the whole journey: the questions, then the pages that ask them. Then write each page, and `ccd.ts`.
  */
+import { CaseDate } from '../../main/app/case/case';
 import { YesOrNo } from '../../main/app/case/definition';
-import { Journey } from '../../main/journey/journey';
-import { AnswersTo } from '../../main/journey/page';
+import { Journey, defineJourney } from '../../main/journey/journey';
 
-import { parkingAppealCcd } from './ccd';
-import { anythingElse } from './pages/anything-else/page';
-import { appealSubmitted } from './pages/appeal-submitted/page';
-import { beforeYouSubmit } from './pages/before-you-submit/page';
-import { checkYourAnswers } from './pages/check-your-answers/page';
-import { hasWitness } from './pages/has-witness/page';
-import { witnessDetails } from './pages/witness-details/page';
-import { yourDetails } from './pages/your-details/page';
+import { PARKING_APPEAL_CCD } from './ccd';
+import { ANYTHING_ELSE } from './pages/anything-else';
+import { APPEAL_SUBMITTED } from './pages/appeal-submitted';
+import { BEFORE_YOU_SUBMIT } from './pages/before-you-submit';
+import { CHECK_YOUR_ANSWERS } from './pages/check-your-answers';
+import { HAS_WITNESS } from './pages/has-witness';
+import { WITNESS_DETAILS } from './pages/witness-details';
+import { YOUR_DETAILS } from './pages/your-details';
 
-export type ParkingAnswers = AnswersTo<typeof yourDetails> &
-  AnswersTo<typeof hasWitness> &
-  AnswersTo<typeof witnessDetails> &
-  AnswersTo<typeof anythingElse>;
+/**
+ * Every question in the journey, and the type of its answer once it has been validated.
+ *
+ * It doesn't compile unless each of these is asked on a page and saved in CCD.
+ */
+export interface ParkingAnswers {
+  fullName: string;
+  dateOfBirth: CaseDate;
+  hasWitness: YesOrNo;
+  /** Only asked if there was a witness. */
+  witnessName?: string;
+  /** Empty if the user has nothing to add. */
+  anythingElse: string;
+}
 
-export const parkingAppeal: Journey<ParkingAnswers> = {
+export const PARKING_APPEAL: Journey<ParkingAnswers> = defineJourney({
   name: 'parking-appeal',
   pages: [
-    { page: yourDetails },
-    { page: hasWitness },
-    { page: witnessDetails, showWhen: answers => answers.hasWitness === YesOrNo.YES },
-    { page: anythingElse },
-    { page: beforeYouSubmit },
-    { page: checkYourAnswers },
+    { page: YOUR_DETAILS },
+    { page: HAS_WITNESS },
+    { page: WITNESS_DETAILS, showWhen: answers => answers.hasWitness === YesOrNo.YES },
+    { page: ANYTHING_ELSE },
+    { page: BEFORE_YOU_SUBMIT },
   ],
-  confirmation: appealSubmitted,
-  ccd: parkingAppealCcd,
-};
+  checkYourAnswers: CHECK_YOUR_ANSWERS,
+  confirmation: APPEAL_SUBMITTED,
+  ccd: PARKING_APPEAL_CCD,
+});

@@ -28,9 +28,12 @@ export interface AppSession extends Session {
   otherCaseInformation: DocumentManagementFile[];
   user: UserDetails;
   idToken?: string;
-  /** What the user has entered in each journey, by the journey's name. */
-  journeys?: Record<string, JourneyState>;
-  /** The appeal the user is making. */
+  /**
+   * What the user has entered in each journey, by the journey's name. This will replace `userCase` once the CIC appeal
+   * moves to the code in `src/main/journey`.
+   */
+  journeys?: Record<string, JourneyState<unknown>>;
+  /** The appeal the user is making. To be replaced by `journeys`. */
   userCase: CaseWithId;
   /** Set once `userCase` has been submitted, so that the next appeal starts afresh. */
   isAppealSubmitted?: boolean;

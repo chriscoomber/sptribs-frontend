@@ -1,36 +1,51 @@
-import { Page } from '../page';
+/**
+ * How a journey's answers are saved in CCD.
+ *
+ * Answers are only ever sent to CCD. The session is where the app reads them from, so nothing converts them back.
+ */
+import { InformationPage } from '../page';
 
 /** Values to send to CCD, by CCD field name. Null blanks a field. */
 export type CcdData = Record<string, unknown>;
 
-/** How a journey's answers are saved in CCD. */
-export interface CcdDetails<Answers = any> {
+export interface CcdDetails<Answers> {
   caseType: string;
   events: { create: string; update: string; submit: string };
   /**
    * The case is created once this page is complete, with every answer so far. After that, each question page is saved as
    * the user continues. Every user must go through this page.
    */
-  createCaseAfter: Page;
+  createCaseAfter: InformationPage;
   /**
-   * Where each answer is saved: the name of a CCD field, or a function for an answer that needs converting or is part of
-   * a larger field. No two answers can use the same CCD field. An answer that is missing from here doesn't compile.
+   * Where each answer is saved. An answer that is missing from here doesn't compile. No two answers can use the same CCD
+   * field.
+   *
+   * Usually this is the name of a CCD field, and the answer is saved there as it is:
+   *
+   *     fullName: 'appellantName'
+   *
+   * Use a function if CCD needs the answer in another format, or if it is part of a larger field. It returns the CCD
+   * fields to save:
+   *
+   *     dateOfBirth: ({ day, month, year }) => ({ appellantDateOfBirth: `${year}-${month}-${day}` })
+   *     witnessName: name => ({ witness: { name } })
    */
-  fields: { [Name in keyof Answers]-?: string | ((answer: Answers[Name]) => CcdData) };
+  fields: { [Question in keyof Answers]-?: string | ((answer: Required<Answers>[Question]) => CcdData) };
 }
 
 /** Converts answers to CCD's field names and formats. */
-export const toCcdData = (ccd: CcdDetails, answers: Record<string, unknown>): CcdData =>
-  Object.assign(
-    {},
-    ...Object.entries(answers)
-      .filter(([, answer]) => answer !== undefined)
-      .map(([name, answer]) => {
-        const field = ccd.fields[name];
-        return typeof field === 'function' ? field(answer) : { [field]: answer };
-      })
-  );
+export const toCcdData = <Answers>(ccd: CcdDetails<Answers>, answers: Partial<Answers>): CcdData => {
+  const data: CcdData = {};
+  for (const question in answers) {
+    const answer = answers[question];
+    const field = ccd.fields[question];
+    if (answer !== undefined) {
+      Object.assign(data, typeof field === 'string' ? { [field]: answer } : field(answer));
+    }
+  }
+  return data;
+};
 
 /** Blanks the CCD fields that these answers were saved in. */
-export const toBlankCcdData = (ccd: CcdDetails, answers: Record<string, unknown>): CcdData =>
+export const toBlankCcdData = <Answers>(ccd: CcdDetails<Answers>, answers: Partial<Answers>): CcdData =>
   Object.fromEntries(Object.keys(toCcdData(ccd, answers)).map(field => [field, null]));

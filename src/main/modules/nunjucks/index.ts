@@ -12,10 +12,12 @@ export class Nunjucks {
     const govUkFrontendPath = path.join(__dirname, '..', '..', '..', '..', 'node_modules', 'govuk-frontend', 'dist');
 
     const authLessPath = path.join(__dirname, '..', '..', 'routes', 'authless', 'views');
+    // Lets a journey's templates be named by where they are, such as `journey/page`.
+    const mainPath = path.join(__dirname, '..', '..');
     const GeneralViewPath = path.join(__dirname, '..', '..', 'views');
 
     const env = configure(
-      [path.join(__dirname, '..', '..', 'steps'), govUkFrontendPath, GeneralViewPath, authLessPath],
+      [path.join(__dirname, '..', '..', 'steps'), govUkFrontendPath, GeneralViewPath, authLessPath, mainPath],
       {
         autoescape: true,
         watch: app.locals.developmentMode,
