@@ -37,6 +37,7 @@ export interface ParkingAnswers {
 
 export const PARKING_APPEAL: Journey<ParkingAnswers> = defineJourney({
   name: 'parking-appeal',
+  serviceName: { en: 'Appeal a parking fine', cy: 'Apelio yn erbyn dirwy parcio' },
   pages: [
     { page: YOUR_DETAILS },
     { page: HAS_WITNESS },

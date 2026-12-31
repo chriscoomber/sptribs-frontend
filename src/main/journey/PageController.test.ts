@@ -323,6 +323,16 @@ describe('PageController', () => {
     expect((await open(YOUR_DETAILS)).html).toContain(title);
   });
 
+  test.each(['en', 'cy'] as const)("shows the journey's service name on every page (%s)", async language => {
+    const { serviceName } = PARKING_APPEAL;
+    await completeUpTo(ANYTHING_ELSE);
+    for (const path of [YOUR_DETAILS, BEFORE_YOU_SUBMIT, CHECK_YOUR_ANSWERS]) {
+      const { html } = await open(`${path}?lng=${language}`);
+      expect(html).toContain(`>${serviceName[language]}</a>`);
+      expect(html.match(/<title>(.*?)<\/title>/s)?.[1]).toContain(serviceName[language]);
+    }
+  });
+
   test('keeps the page address when switching language while changing an answer', async () => {
     expect((await open(`${YOUR_DETAILS}?check-answers`)).html).toContain('href="?lng=cy&check-answers"');
   });

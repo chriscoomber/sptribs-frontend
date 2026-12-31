@@ -1,5 +1,5 @@
 /**
- * What a journey is made of: its pages, in order, and how it is saved in CCD.
+ * What a journey is made of: its service name, its pages, in order, and how it is saved in CCD.
  */
 import { CcdDetails } from './ccd/ccd-details';
 import { InformationPage, Page } from './page';
@@ -15,6 +15,8 @@ import { InformationPage, Page } from './page';
 export interface Journey<Answers> {
   /** Identifies this journey's answers in the session, so it must be different from every other journey's. */
   name: string;
+  /** The name at the top of every page of the journey, and in the title of the browser's tab. */
+  serviceName: { en: string; cy: string };
   /** Every page before check your answers, in order. */
   pages: JourneyPage<Answers>[];
   /** Comes after all of `pages`. The user submits from here, and comes back here after changing an answer. */

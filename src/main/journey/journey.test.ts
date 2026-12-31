@@ -16,6 +16,13 @@ const { ccd } = PARKING_APPEAL;
 
 /** Each of these mistakes must be a compile error. If one starts to compile, `@ts-expect-error` fails this file. */
 describe('mistakes that do not compile', () => {
+  test('no service name', () => {
+    const { serviceName: _serviceName, ...withoutServiceName } = PARKING_APPEAL;
+    // @ts-expect-error `serviceName` is missing
+    const journey: Journey<ParkingAnswers> = withoutServiceName;
+    expect(journey).toBeDefined();
+  });
+
   test('a question that no page asks', () => {
     // @ts-expect-error `questionsNotAsked` is "witnessName" | "witnessPhoneNumber"
     const journey: Journey<ParkingAnswers> = defineJourney({

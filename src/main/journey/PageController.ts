@@ -62,6 +62,7 @@ export class PageController<Answers> {
    * Shows the page with the user's answers filled in, and any errors from the last time they submitted it.
    *
    * The template is given the page's text in the user's language, on top of the wording that all pages share, and:
+   * - `serviceName`: the journey's, in the user's language
    * - `form`: the questions and the continue button
    * - `answers`: what to fill in for each question
    * - `sessionErrors`: the errors, and `errors`: the wording for them
@@ -69,11 +70,12 @@ export class PageController<Answers> {
   protected render(req: AppRequest, res: Response, state: JourneyState<Answers>): void {
     const { path, text, template } = this.page;
     const language = getPreferredLanguage(req);
+    const serviceName = this.journey.serviceName[language];
     const form: FormContent = {
       fields: isQuestionPage(this.page) ? this.page.fields : {},
       submit: { text: common => common.continue },
     };
-    const content = generatePageContent({ language, pageContent: () => ({ ...text[language], form }) });
+    const content = generatePageContent({ language, pageContent: () => ({ ...text[language], serviceName, form }) });
 
     // Errors are only shown once.
     const errors = state.errors[path] ?? [];
