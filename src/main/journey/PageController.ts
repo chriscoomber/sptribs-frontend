@@ -197,5 +197,5 @@ const getErrorWording = (content: PageContent, errors: FormError[]): Record<stri
   );
 
 /** The next page must not be requested until the session is saved, or it could be shown with the old answers. */
-const saveSession = (req: AppRequest): Promise<void> =>
+export const saveSession = (req: AppRequest): Promise<void> =>
   new Promise((resolve, reject) => req.session.save(error => (error ? reject(error) : resolve())));

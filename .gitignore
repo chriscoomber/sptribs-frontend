@@ -1,4 +1,8 @@
 node_modules/
+
+# Each developer's own settings
+/config/local*.yaml
+
 .nyc_output
 .sass-cache
 *.css

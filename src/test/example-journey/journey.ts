@@ -1,6 +1,6 @@
 /**
  * A made-up journey for appealing a parking fine. It shows how to add a new type of appeal, and the tests for the shared
- * journey code use it. It isn't part of the app.
+ * journey code use it. It is only part of the app if the `exampleJourney` feature flag is on.
  *
  * A real journey has the same files, in a folder under `src/main/journeys`. Start with this file, which is an overview of
  * the whole journey: the questions, then the pages that ask them. Then write each page, and `ccd.ts`.
