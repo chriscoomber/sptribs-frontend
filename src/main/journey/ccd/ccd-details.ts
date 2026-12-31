@@ -97,7 +97,8 @@ export class CcdDetails<Answers> {
    *
    * @param answers every answer in the journey, after the change
    * @param changed the answers that were added, replaced or removed. If an answer was replaced, include the old one as
-   *   well as the new one, in case they are saved in different fields.
+   *   well as the new one, in case they are saved in different fields. This needs the answers, not only the names of the
+   *   questions, because if `fields` has a function for a question, only calling it tells us which CCD fields it uses.
    */
   toCcdUpdate(answers: Partial<Answers>, changed: Partial<Answers>[]): CcdData {
     const allData = this.toCcdData(answers);
