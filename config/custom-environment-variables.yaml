@@ -16,12 +16,6 @@ services:
     clientID: IDAM_CLIENT_ID
     clientSecret: IDAM_SECRET
     hmctsToken: IDAM_HMCTS_URL
-  case:
-    url: CCD_URL
-  payments:
-    url: PAYMENTS_API_URL
-  feeLookup:
-    url: FEE_LOOKUP_URL
   equalityAndDiversity:
     url: EQUALITY_URL
     tokenKey: PCQ_TOKEN

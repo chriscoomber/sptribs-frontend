@@ -42,10 +42,7 @@ Calls to CCD, `sptribs-case-api` and CDAM carry two tokens: the user's IDAM acce
 
 ## Landing page
 
-`/` (`src/main/routes/authless/controllers/landing.ts`) renders the start page, or redirects a signed-in user to `/subject-details`. It accepts two optional query parameters:
-
-- `edgecaseType`: checked against `queryParamsforApp.query` in config (`CIC` in `config/default.yaml`). A match is stored in `req.session['edgecaseType']`; any other value renders the error page. The pipeline smoke stages open the app at `/?edgecaseType=CIC`.
-- `lang`: `en` or `cy`, selecting the landing page's own content.
+`/` (`src/main/routes/authless/controllers/landing.ts`) renders the start page, or redirects a signed-in user to `/subject-details`. It accepts an optional `lang` query parameter, `en` or `cy`, which selects the landing page's own content.
 
 `/cic-update` redirects to the update-case app at `services.dssUpdate.url`.
 
@@ -85,7 +82,7 @@ The application pages are defined in `edgecaseSequence` (`src/main/steps/edge-ca
 
 Each step is a directory under `src/main/steps/edge-case/` holding `content.ts`, `template.njk` and, where the default behaviour is not enough, its own GET or POST controller. `src/main/routes.ts` registers a GET route for every step and a POST route for every step with a form. It uses the step's own controller if the directory has one, and the generic `GetController` or `PostController` otherwise.
 
-Each step's `getNextStep(data)` returns the next URL. `getNextIncompleteStepUrl()` in `src/main/steps/index.ts` walks the sequence and checks each form's `isComplete()`; steps marked `excludeFromContinueApplication` are skipped when a citizen resumes.
+Each step's `getNextStep(data)` returns the next URL.
 
 The equality step (`/equality`) hands the citizen to the Protected Characteristics Questionnaire (PCQ) service when `services.equalityAndDiversity.enabled` is true, the subject is 16 or over, no PCQ ID is held yet and PCQ's `/health` reports `UP`. PCQ returns them to `/check-your-answers`. Otherwise the step goes straight to check your answers.
 
@@ -96,7 +93,7 @@ The equality step (`/equality`) hands the citizen to the Protected Characteristi
 | Page | Event | Call |
 |---|---|---|
 | `/subject-contact-details`, when `session.userCase.id` is empty | `citizen-cic-create-dss-application` | `CaseApi.createCase()`: `GET /case-types/CriminalInjuriesCompensation/event-triggers/{event}` for a token, then `POST /case-types/CriminalInjuriesCompensation/cases` |
-| `/contact-details`, `/cica-reference-number`, `/cica-decision-date` and the `/represent…` pages | `citizen-cic-update-dss-application` | `getEventTrigger()` then `triggerEvent()`: `POST /cases/{caseId}/events` |
+| `/cica-reference-number`, `/cica-decision-date` and the `/represent…` pages | `citizen-cic-update-dss-application` | `getEventTrigger()` then `triggerEvent()`: `POST /cases/{caseId}/events` |
 | `/check-your-answers` | `citizen-cic-submit-dss-application` | Same, from `checkYourAnswerPostController.ts`, then redirect to `/application-submitted` |
 
 These calls go to CCD data store (`services.ccd.url`) with an `experimental: true` header. Points to keep in mind when changing them:
@@ -105,13 +102,8 @@ These calls go to CCD data store (`services.ccd.url`) with an `experimental: tru
 - Case creation is not idempotent: two create calls make two cases.
 - `triggerEvent()` retries up to three times on 502 and 504. A 409 raises a version-conflict error, and other errors are not retried.
 - Field names are mapped with `toApiFormat()` on the way out and `fromApiFormat()` on the way back (`src/main/app/case/`).
-- "Save as draft" (`saveAsDraft` in the form body) drops the required-field errors and saves what has been entered.
 
 The case API handles the events. `citizen-cic-create-dss-application` puts the case in `DSS_Draft`, and `citizen-cic-submit-dss-application` moves it to `DSS_Submitted`. A scheduled task in `sptribs-case-api` moves drafts not modified for 30 days to `DSS_Expired`. See the [sptribs-case-api repository](https://github.com/hmcts/sptribs-case-api) for the event definitions.
-
-### Address lookup
-
-The address pages (`/address/lookup`, `/address/select`, `/address/manual`) call the Ordnance Survey Places API (`services.postcodeLookup.url`) through `getAddressesFromPostcode()` in `src/main/app/postcode/postcode-lookup-api.ts`, passing `services.postcodeLookup.token` as the `key` query parameter.
 
 ## Document upload
 

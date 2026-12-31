@@ -45,7 +45,6 @@ describe('GOV.UK page templates', () => {
   test.each([
     ['common/page.njk', 'What is your date of birth?'],
     ['timed-out/template.njk', 'You have been signed out'],
-    ['save-sign-out/template.njk', 'Your application has been saved'],
   ])('%s puts the page title before the service name and GOV.UK', (template, title) => {
     const html = templates.render(template, { ...page, title });
 
@@ -88,20 +87,16 @@ describe('GOV.UK page templates', () => {
     expect(html).toContain(lookupTranslations.errors.en.ccdReference.containsInvalidCharacters);
   });
 
-  test.each([
-    'common/page.njk',
-    'timed-out/template.njk',
-    'save-sign-out/template.njk',
-    'template.njk',
-    'landing.njk',
-    'authless-templates.njk',
-  ])('%s renders one semantic header and footer', template => {
-    const html = templates.render(template, page);
+  test.each(['common/page.njk', 'timed-out/template.njk', 'template.njk', 'landing.njk', 'authless-templates.njk'])(
+    '%s renders one semantic header and footer',
+    template => {
+      const html = templates.render(template, page);
 
-    expect(html.match(/<header\b/g)).toHaveLength(1);
-    expect(html.match(/<footer\b/g)).toHaveLength(1);
-    expect(html).toContain('href="/assets/images/favicon.svg"');
-  });
+      expect(html.match(/<header\b/g)).toHaveLength(1);
+      expect(html.match(/<footer\b/g)).toHaveLength(1);
+      expect(html).toContain('href="/assets/images/favicon.svg"');
+    }
+  );
 
   test('the main page puts the service name and sign-out next to the GOV.UK logo', () => {
     const html = templates.render('common/page.njk', page);
@@ -128,7 +123,7 @@ describe('GOV.UK page templates', () => {
     expect(header).not.toContain('href="/logout"');
   });
 
-  test.each(['common/page.njk', 'timed-out/template.njk', 'save-sign-out/template.njk'])(
+  test.each(['common/page.njk', 'timed-out/template.njk'])(
     '%s places the skip link before the cookie banner and the header',
     template => {
       const html = templates.render(template, page);
@@ -147,15 +142,6 @@ describe('GOV.UK page templates', () => {
     expect(header).toContain('app-header__service-name');
     expect(header).not.toContain('app-header__account-link');
     expect(header).not.toContain('href="/logout"');
-  });
-
-  test('the signed-out page has only the GOV.UK logo in the top header', () => {
-    const html = templates.render('save-sign-out/template.njk', page);
-    const header = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
-
-    expect(header).toContain('govuk-header__logo');
-    expect(header).not.toContain('app-header__navigation');
-    expect(header).not.toContain('govuk-service-navigation');
   });
 
   test('the authless landing keeps its service name in the blue header and the language link below it', () => {
