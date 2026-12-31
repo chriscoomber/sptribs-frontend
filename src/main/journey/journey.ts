@@ -2,7 +2,9 @@
  * What a journey is made of: its service name, its pages, in order, and how it is saved in CCD.
  */
 import { CcdDetails } from './ccd/ccd-details';
-import { InformationPage, Page } from './page';
+import { CheckYourAnswersPage } from './check-your-answers/check-your-answers-page';
+import { ConfirmationPage } from './confirmation/confirmation-page';
+import { Page } from './page';
 
 /**
  * A series of pages that someone goes through to complete one task, such as making a type of appeal.
@@ -20,9 +22,9 @@ export interface Journey<Answers> {
   /** Every page before check your answers, in order. */
   pages: JourneyPage<Answers>[];
   /** Comes after all of `pages`. The user submits from here, and comes back here after changing an answer. */
-  checkYourAnswers: InformationPage;
+  checkYourAnswers: CheckYourAnswersPage<Answers>;
   /** Shown after submitting, in place of every other page, until the user starts again. */
-  confirmation: InformationPage;
+  confirmation: ConfirmationPage<Answers>;
   /**
    * The case is created in CCD once this page is complete, with every answer so far. After that, each question page is
    * saved as the user continues. Every user must go through this page.

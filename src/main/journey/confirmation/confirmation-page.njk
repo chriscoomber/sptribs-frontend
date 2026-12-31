@@ -1,0 +1,23 @@
+{#
+  Tells the user that they have submitted. There is no Back link, because they can't go back. To show anything after the
+  paragraphs, extend this in a template of the page's own, and replace `after_paragraphs`.
+#}
+{% extends "common/page.njk" %}
+{% from "govuk/components/panel/macro.njk" import govukPanel %}
+
+{% block backLink %}{% endblock %}
+
+{% block page_content %}
+  {% set caseNumberHtml %}
+    <strong>{{ caseNumberLabel }}<br>{{ caseNumber }}</strong>
+  {% endset %}
+  {{ govukPanel({ titleText: title, html: caseNumberHtml }) }}
+
+  {% for paragraph in paragraphs %}
+    <p class="govuk-body">{{ paragraph }}</p>
+  {% endfor %}
+  {% block after_paragraphs %}{% endblock %}
+{% endblock %}
+
+{# There is nothing to submit. #}
+{% block form %}{% endblock %}

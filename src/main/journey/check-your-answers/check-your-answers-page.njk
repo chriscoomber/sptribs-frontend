@@ -1,0 +1,17 @@
+{#
+  Lists the user's answers in sections, each with a link to change it, then asks them to submit.
+#}
+{% extends "common/page.njk" %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+
+{% block page_content %}
+  <h1 class="govuk-heading-l govuk-!-margin-bottom-2">{{ title }}</h1>
+
+  {% for section in sections %}
+    <h2 class="govuk-heading-m govuk-!-margin-top-7">{{ section.title }}</h2>
+    {{ govukSummaryList({ classes: "govuk-!-margin-bottom-9 govuk-!-margin-top-0", rows: section.rows }) }}
+  {% endfor %}
+
+  <h2 class="govuk-heading-m">{{ submitTitle }}</h2>
+  <p class="govuk-body-l">{{ declaration }}</p>
+{% endblock %}

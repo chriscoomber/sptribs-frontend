@@ -1,0 +1,71 @@
+{#
+  Shows a page where users upload files: its title and paragraphs, what files are accepted, the files so far, and its
+  questions.
+
+  To show anything else at the top, extend this in a template of the page's own, and replace `after_title` or
+  `after_paragraphs`. Set `titleClasses` to add classes to the title.
+#}
+{% extends "common/page.njk" %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/details/macro.njk" import govukDetails %}
+
+{% block page_content %}
+  <h1 class="govuk-heading-l {{ titleClasses }}">{{ title }}</h1>
+  {% block after_title %}{% endblock %}
+  {% for paragraph in paragraphs %}
+    <p class="govuk-body">{{ paragraph }}</p>
+  {% endfor %}
+  {% block after_paragraphs %}{% endblock %}
+
+  {% set requirementsHtml %}
+    <div class="govuk-body-s">
+      <ul>
+        {% for requirement in requirements %}<li>{{ requirement }}</li>{% endfor %}
+      </ul>
+      <p>{{ requirementsWarning }}</p>
+    </div>
+  {% endset %}
+  {{ govukDetails({ summaryText: requirementsLabel, html: requirementsHtml }) }}
+
+  {% if uploadedDocuments | length == 0 %}
+    <div class="govuk-section-break govuk-section-break--visible govuk-!-padding-bottom-3"></div>
+  {% endif %}
+  {# Each file has its own form, because a form can't go inside another one. sptribs-e2etests needs each name to be
+     directly in the <li>. #}
+  <ul id="filesUploaded" class="govuk-list govuk-!-margin-bottom-9">
+    {% for document in uploadedDocuments %}
+      <li class="uploadedFile govuk-!-padding-top-2 govuk-!-padding-bottom-3 govuk-section-break govuk-section-break--visible">
+        {{ document.name }}
+        {% if document.description %}<br><br>{{ document.description }}{% endif %}
+        <form class="float-right" method="post" action="">
+          <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+          <button
+            type="submit"
+            name="deleteDocument"
+            value="{{ document.id }}"
+            class="hmcts-button-link"
+            aria-label="{{ delete }} {{ document.name }}"
+          >{{ delete }}</button>
+        </form>
+      </li>
+    {% endfor %}
+  </ul>
+{% endblock %}
+
+{% block form %}
+  {# The box for choosing a file, and the button that uploads it, are in `common/form/fields/upload.njk`. #}
+  <form class="formRow" method="post" action="" enctype="multipart/form-data" novalidate>
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    {% include "common/form/fields.njk" %}
+    {# On a line of its own, below the button to upload a file. #}
+    <div>
+      {{ govukButton({
+        text: continue,
+        name: "saveAndContinue",
+        value: "true",
+        id: "main-form-submit",
+        preventDoubleClick: true
+      }) }}
+    </div>
+  </form>
+{% endblock %}

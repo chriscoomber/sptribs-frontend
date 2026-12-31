@@ -1,7 +1,17 @@
 import { z } from 'zod';
 
 import { ErrorCode } from './error-codes';
-import { filledInDate, realDate, requiredText, requiredYesOrNo, trimDate } from './schemas';
+import {
+  filledInDate,
+  optionalPlainText,
+  realDate,
+  requiredEmailAddress,
+  requiredPhoneNumber,
+  requiredPlainText,
+  requiredText,
+  requiredYesOrNo,
+  trimDate,
+} from './schemas';
 
 const errorsFor = (schema: z.ZodType, answer: unknown) =>
   schema.safeParse(answer).error?.issues.map(({ message }) => message);
@@ -13,6 +23,26 @@ describe('requiredText', () => {
 
   test('keeps text as it is', () => {
     expect(requiredText.parse(' Sam ')).toBe(' Sam ');
+  });
+});
+
+describe('text with several rules', () => {
+  const LINK_AND_HTML = '<b>[Sam](https://example.com)</b>';
+
+  test('gives every error for optional text', () => {
+    expect(errorsFor(optionalPlainText, LINK_AND_HTML)).toEqual([
+      ErrorCode.CONTAINS_MARKDOWN_LINK,
+      ErrorCode.CONTAINS_INVALID_CHARACTERS,
+    ]);
+  });
+
+  test('gives only the first error for required text', () => {
+    expect(errorsFor(requiredPlainText, LINK_AND_HTML)).toEqual([ErrorCode.CONTAINS_MARKDOWN_LINK]);
+  });
+
+  test.each([requiredPlainText, requiredEmailAddress, requiredPhoneNumber])('only says that it is missing', schema => {
+    expect(errorsFor(schema, '')).toEqual([ErrorCode.REQUIRED]);
+    expect(errorsFor(schema, undefined)).toEqual([ErrorCode.REQUIRED]);
   });
 });
 

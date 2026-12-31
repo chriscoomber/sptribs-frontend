@@ -5,6 +5,7 @@ import express, { Application, urlencoded } from 'express';
 import session from 'express-session';
 
 import { ErrorHandler } from '../../../main/modules/error-handler';
+import { FileUpload } from '../../../main/modules/fileupload';
 import { LanguageToggle } from '../../../main/modules/i18n';
 import { Nunjucks } from '../../../main/modules/nunjucks';
 
@@ -33,6 +34,7 @@ export class TestApp<Session extends object> {
   async start(): Promise<void> {
     const app = express();
     app.use(urlencoded({ extended: false }));
+    new FileUpload().enableFor(app);
     new ErrorHandler().enableFor(app, logger as never);
     new Nunjucks().enableFor(app);
     app.use((req, res, next) => {
@@ -70,11 +72,24 @@ export class TestApp<Session extends object> {
   /** Submits a page, and returns where the browser is sent next. An array is sent as several values with the same name. */
   async submit(path: string, body: Record<string, string | string[]>): Promise<string | null> {
     const params = Object.entries(body).flatMap(([name, value]) => [value].flat().map(item => [name, item]));
-    const response = await fetch(this.origin + path, {
-      method: 'POST',
-      body: new URLSearchParams(params),
-      redirect: 'manual',
-    });
+    return this.post(path, new URLSearchParams(params));
+  }
+
+  /**
+   * Submits a form that has a box for choosing a file, and returns where the browser is sent next. If no file is chosen, a
+   * browser sends an empty one with no name.
+   */
+  async submitWithFile(path: string, body: Record<string, string>, file = new File([], '')): Promise<string | null> {
+    const form = new FormData();
+    for (const [name, value] of Object.entries(body)) {
+      form.append(name, value);
+    }
+    form.append('documents', file);
+    return this.post(path, form);
+  }
+
+  private async post(path: string, body: URLSearchParams | FormData): Promise<string | null> {
+    const response = await fetch(this.origin + path, { method: 'POST', body, redirect: 'manual' });
     return response.headers.get('location');
   }
 }

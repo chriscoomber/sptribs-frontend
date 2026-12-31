@@ -99,12 +99,12 @@ featureFlags:
 
 | Flag | Environment variable | What it does |
 |---|---|---|
-| `exampleJourney` | `EXAMPLE_JOURNEY_ENABLED` | Adds the example journey in `src/test/example-journey`. Sign in, then open <http://localhost:3001/parking-appeal> |
+| `exampleJourney` | `EXAMPLE_JOURNEY_ENABLED` | Adds the example journey in `src/test/example-journey`. Sign in, then open <http://localhost:3001/parking-appeal>. Open that again to start another after submitting |
 | `newCicPages` | `NEW_CIC_PAGES_ENABLED` | Uses the new CIC pages in `src/main/journeys/new-cic-appeal`, at the same addresses as the old ones |
 
 The example journey only works with the mock services, because its case type doesn't exist in CCD. Some browser tests are written for the old CIC pages, so they fail with `newCicPages` on.
 
-Neither journey is finished. For now, both stop at check your answers, which only has its title, so an appeal can't be submitted with `newCicPages` on. Uploads, the equality questions and submitting will be added in a later piece of work.
+`newCicPages` is on in preview environments, so that the new pages can be tested with the real services.
 
 ### With Docker
 

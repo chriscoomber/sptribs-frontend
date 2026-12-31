@@ -37,7 +37,7 @@ The app uses [node-config](https://github.com/node-config/node-config). Values a
 | `APPINSIGHTS_KEY` | `appInsights.instrumentationKey` | empty | Application Insights |
 | `CASE_TYPE`, `JURISDICTION` | `caseType`, `jurisdiction` | `CriminalInjuriesCompensation`, `ST_CIC` | Case type for CCD and CDAM calls |
 | `EXAMPLE_JOURNEY_ENABLED` | `featureFlags.exampleJourney` | `false` | Adds the example journey at `/parking-appeal`. For developers only |
-| `NEW_CIC_PAGES_ENABLED` | `featureFlags.newCicPages` | `false` | Uses the new CIC pages (`src/main/journeys/new-cic-appeal`) instead of the old ones. Temporary, until the old pages are deleted |
+| `NEW_CIC_PAGES_ENABLED` | `featureFlags.newCicPages` | `false` (`true` in preview) | Uses the new CIC pages (`src/main/journeys/new-cic-appeal`) instead of the old ones. Temporary, until the old pages are deleted |
 | `UPLOAD_TIMEOUT` | `uploadTimeout` | `60000` | Upload request timeout in milliseconds |
 | `TEST_PASSWORD` | `e2e.userTestPassword` | empty | Test use only |
 | `RATE_LIMITER_DISABLED` | read from `process.env` in `src/main/server.ts` | unset | Any value turns off the global rate limit of 30 requests per 15 seconds per client |
@@ -105,7 +105,7 @@ The chart is `charts/sptribs-frontend`, a wrapper around the HMCTS `nodejs` char
 | File | Role |
 |---|---|
 | `values.yaml` | Base values: port 4000, AAD identity `sptribs`, ingress `sptribs-frontend.{{ .Values.global.environment }}.platform.hmcts.net`, image `hmctsprod.azurecr.io/sptribs/frontend`, spot instances off. Sets the service URLs for the environment (`SPTRIBS_CASE_API_URL`, `CCD_API_URL`, `CASE_DOCUMENT_API_URL`, IDAM, S2S, PCQ, `DSS_UPDATE_URL`), `REDIS_HOST` and `REDIS_PORT`, and lists the Key Vault secrets |
-| `values.preview.template.yaml` | Pull request deployments: `RATE_LIMITER_DISABLED: true`, the AAT Redis host and the preview Application Insights secret |
+| `values.preview.template.yaml` | Pull request deployments: `RATE_LIMITER_DISABLED: true`, `NEW_CIC_PAGES_ENABLED: true`, the AAT Redis host and the preview Application Insights secret |
 | `values.aat.template.yaml` | AAT pipeline stage: sets only the image and ingress host |
 
 The deployed releases in AAT, demo, perftest, ithc and prod are managed by Flux in [hmcts/cnp-flux-config](https://github.com/hmcts/cnp-flux-config) under `apps/sptribs/sptribs-frontend/`, which also holds the per-environment overrides, such as the production ingress host, the production IDAM URLs and the PCQ settings.

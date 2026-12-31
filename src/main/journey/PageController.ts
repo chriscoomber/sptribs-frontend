@@ -2,7 +2,7 @@
  * Handles requests for the pages of a journey.
  */
 import { Response } from 'express';
-import { get, isEmpty, pick } from 'lodash';
+import { get, isEmpty, pick, union } from 'lodash';
 
 import { AppRequest } from '../app/controller/AppRequest';
 import { PageContent } from '../app/controller/GetController';
@@ -16,18 +16,20 @@ import { readForm, validate } from './form';
 import { Journey } from './journey';
 import { ControllerClass, Page, PagePath, QuestionPage, isQuestionPage } from './page';
 import { acceptAnswers, getNextPage, getNextPageAfterChange, getRedirect, getRoute } from './route';
-import { AcceptedAnswers, JourneyState, getJourneyState } from './state';
+import { AcceptedAnswers, JourneyState, RawInput, getJourneyState, mergePages } from './state';
 
 /** In the query string while the user is changing an answer from check your answers. */
-const CHANGING_ANSWER = 'check-answers';
+export const CHANGING_ANSWER = 'check-answers';
 
-/** Used in place of a question's name for an error that isn't about one question. The error summary has its wording. */
-const WHOLE_PAGE = '*';
+/** Used in place of a question's name for an error that isn't about one question. */
+export const WHOLE_PAGE = '*';
 
 /**
  * Shows one page of a journey, and deals with what the user submits on it.
  *
- * This is all that most pages need. A page that does more can have its own controller, which extends this one.
+ * This is all that most pages need. A page that does more can have its own controller, which extends this one. It can
+ * change what happens when the user submits, by replacing `handleForm`, and what the template is given, by replacing
+ * `getTemplateData`.
  */
 export class PageController<Answers> {
   constructor(
@@ -54,12 +56,33 @@ export class PageController<Answers> {
       return res.redirect(redirect);
     }
 
-    if (isQuestionPage(this.page)) {
-      await this.saveAnswers(req, state, this.page);
-    }
-
+    const isFinished = await this.handleForm(req, state);
     await saveSession(req);
-    res.redirect(this.getUrlAfterPost(req, state));
+    res.redirect(this.getUrlAfterPost(req, state, isFinished));
+  }
+
+  /**
+   * Does what the user asked for by submitting this page, which is usually to save their answers. If anything is wrong, it
+   * leaves errors in `state`, to show when the page opens again.
+   *
+   * Returns true if the user can go on to the next page, or false if they stay on this one.
+   */
+  protected async handleForm(req: AppRequest, state: JourneyState<Answers>): Promise<boolean> {
+    if (isQuestionPage(this.page)) {
+      return this.saveAnswers(
+        req,
+        state,
+        this.page,
+        readForm<Partial<Answers>>(this.page, req.body as Record<string, unknown>)
+      );
+    }
+    return true;
+  }
+
+  /** Anything that this page's template needs, on top of what `render` always gives it. */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- for controllers that replace this
+  protected getTemplateData(_req: AppRequest, _state: JourneyState<Answers>): Record<string, unknown> {
+    return {};
   }
 
   /**
@@ -70,6 +93,7 @@ export class PageController<Answers> {
    * - `form`: the questions and the continue button
    * - `answers`: what to fill in for each question
    * - `sessionErrors`: the errors, and `errors`: the wording for them
+   * - whatever `getTemplateData` returns
    */
   protected render(req: AppRequest, res: Response, state: JourneyState<Answers>): void {
     const { path, text, template } = this.page;
@@ -92,22 +116,26 @@ export class PageController<Answers> {
       errors: getErrorWording(content, errors),
       htmlLang: language,
       checkAnswers: CHANGING_ANSWER in req.query,
+      ...this.getTemplateData(req, state),
     });
   }
 
-  /** Accepts valid answers. Otherwise, leaves errors to show, and any answer accepted earlier stays as it was. */
-  private async saveAnswers(
+  /**
+   * Accepts valid answers, and saves them in CCD. Otherwise, leaves errors to show, and any answer accepted earlier stays as
+   * it was. Returns whether the answers were saved.
+   */
+  protected async saveAnswers(
     req: AppRequest,
     state: JourneyState<Answers>,
-    page: QuestionPage<Partial<Answers>, ControllerClass<Answers>>
-  ): Promise<void> {
-    const rawInput = readForm<Partial<Answers>>(page, req.body as Record<string, unknown>);
+    page: QuestionPage<Partial<Answers>, ControllerClass<Answers>>,
+    rawInput: RawInput
+  ): Promise<boolean> {
     state.rawInput[page.path] = rawInput;
 
     const result = validate(page, rawInput);
     if ('errors' in result) {
       state.errors[page.path] = result.errors;
-      return;
+      return false;
     }
 
     const accepted = acceptAnswers(this.journey, state.accepted, page.path, result.answers);
@@ -116,13 +144,14 @@ export class PageController<Answers> {
     } catch (error) {
       req.locals.logger.error(`Error saving ${page.path}`, error);
       state.errors[page.path] = [{ propertyName: WHOLE_PAGE, errorType: 'errorSaving' }];
-      return;
+      return false;
     }
 
     state.accepted = accepted;
     const route = getRoute(this.journey, accepted).map(({ path }) => path);
     state.rawInput = pick(state.rawInput, route);
     state.errors = pick(state.errors, route);
+    return true;
   }
 
   /**
@@ -132,38 +161,45 @@ export class PageController<Answers> {
    */
   private async saveToCcd(
     req: AppRequest,
-    { caseId, accepted: oldAccepted }: JourneyState<Answers>,
+    state: JourneyState<Answers>,
     newAccepted: AcceptedAnswers<Answers>
   ): Promise<string | undefined> {
     const { ccd, createCaseAfter } = this.journey;
     const client = getCcdClient(req.session.user, req.locals.logger);
     const answers = mergePages(newAccepted);
 
-    if (caseId) {
-      const update = ccd.toCcdUpdate(mergePages(oldAccepted), answers);
+    if (state.caseId) {
+      const update = ccd.toCcdUpdate(mergePages(state.accepted), answers);
       if (!isEmpty(update)) {
-        await client.updateCase(caseId, ccd.events.update, update);
+        state.sentCcdFields = union(state.sentCcdFields, Object.keys(update));
+        await client.updateCase(state.caseId, ccd.events.update, update);
       }
-      return caseId;
+      return state.caseId;
     }
 
     if (newAccepted[createCaseAfter.path]) {
-      return client.createCase(ccd.caseType, ccd.events.create, ccd.toCcdData(answers));
+      const data = ccd.toCcdData(answers);
+      const caseId = await client.createCase(ccd.caseType, ccd.events.create, data);
+      state.sentCcdFields = Object.keys(data);
+      return caseId;
     }
   }
 
   /**
    * Where to send the user after they submit this page:
-   * - this page again, if there are errors to show
+   * - the confirmation page, if they have just submitted the journey
+   * - this page again, if there are errors to show, or they haven't finished with it
    * - check your answers, if they came from there to change an answer. If the change means that there are new questions,
    *   it's the first of those instead, and the query string records that they are still changing an answer.
    * - otherwise, the next page
    */
-  private getUrlAfterPost(req: AppRequest, state: JourneyState<Answers>): string {
+  private getUrlAfterPost(req: AppRequest, state: JourneyState<Answers>, isFinished: boolean): string {
     const isChanging = CHANGING_ANSWER in req.query;
 
     let path: PagePath;
-    if (state.errors[this.page.path]) {
+    if (state.submitted) {
+      path = this.journey.confirmation.path;
+    } else if (!isFinished) {
       path = this.page.path;
     } else if (isChanging) {
       path = getNextPageAfterChange(this.journey, state);
@@ -177,28 +213,24 @@ export class PageController<Answers> {
   }
 }
 
-/** Puts the answers from every page into one object. */
-const mergePages = <Answers>(byPage: AcceptedAnswers<Answers>): Partial<Answers> =>
-  Object.assign({}, ...Object.values(byPage));
-
 /**
  * The wording for each error, in the form that the templates expect: `errors[question][errorCode]`.
  *
  * It looks in the page's `errors` for that question, then in the rest of the page's text, then in the wording that all
  * pages share. `content` already has the last two combined.
  */
-const getErrorWording = (content: PageContent, errors: FormError[]): Record<string, Record<string, unknown>> =>
-  Object.fromEntries(
-    errors
-      .filter(({ propertyName }) => propertyName !== WHOLE_PAGE)
-      .map(({ propertyName, errorType }) => {
-        const wording = get(content.errors, [propertyName, errorType]) ?? content[errorType];
-        if (!wording) {
-          throw new Error(`There is no wording for the error "${errorType}" on the question "${propertyName}"`);
-        }
-        return [propertyName, { [errorType]: wording }];
-      })
-  );
+const getErrorWording = (content: PageContent, errors: FormError[]): Record<string, Record<string, unknown>> => {
+  const wordingByQuestion: Record<string, Record<string, unknown>> = {};
+  for (const { propertyName, errorType } of errors) {
+    const wording = get(content.errors, [propertyName, errorType]) ?? content[errorType];
+    if (!wording) {
+      throw new Error(`There is no wording for the error "${errorType}" on the question "${propertyName}"`);
+    }
+    // A question can have several errors, so this adds to any that are already there.
+    wordingByQuestion[propertyName] = { ...wordingByQuestion[propertyName], [errorType]: wording };
+  }
+  return wordingByQuestion;
+};
 
 /** The next page must not be requested until the session is saved, or it could be shown with the old answers. */
 export const saveSession = (req: AppRequest): Promise<void> =>

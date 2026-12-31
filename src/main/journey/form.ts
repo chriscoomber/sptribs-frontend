@@ -29,8 +29,8 @@ const readAnswer = (question: string, body: Record<string, unknown>): unknown =>
 /**
  * Validates the raw input with the page's schema. Returns either the answers to keep, or the errors to show.
  *
- * There is at most one error for each question: the first one that its schema finds. For example, an empty answer is only
- * reported as missing, and not as being in the wrong format too.
+ * The user sees every error that the schema gives, so a question can have more than one. Use `abort` in the schema, as
+ * explained in `schemas.ts`, for a rule that makes the ones after it pointless.
  */
 export const validate = <Answers>(
   page: Pick<QuestionPage<Answers>, 'path' | 'schema'>,
@@ -52,10 +52,8 @@ export const validate = <Answers>(
       );
     }
 
-    if (!errors.some(error => error.propertyName === propertyName)) {
-      const subitemNames = issue.code === 'custom' ? issue.params?.subitemNames : undefined;
-      errors.push({ propertyName, errorType, ...(subitemNames && { subitemNames }) });
-    }
+    const subitemNames = issue.code === 'custom' ? issue.params?.subitemNames : undefined;
+    errors.push({ propertyName, errorType, ...(subitemNames && { subitemNames }) });
   }
   return { errors };
 };

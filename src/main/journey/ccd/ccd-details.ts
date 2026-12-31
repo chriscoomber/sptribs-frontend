@@ -6,6 +6,7 @@
 import { isEqual, merge } from 'lodash';
 
 import { CaseDate } from '../../app/case/case';
+import { AppSession } from '../../app/controller/AppRequest';
 
 /** Values to send to CCD, by CCD field name. Null blanks a field. */
 export type CcdData = Record<string, unknown>;
@@ -19,6 +20,8 @@ export const toCcdDate = ({ day, month, year }: CaseDate): string =>
  */
 export class CcdDetails<Answers> {
   readonly caseType: string;
+  /** The CCD jurisdiction that the case type belongs to. Only needed for uploading files, to say which cases they are for. */
+  readonly jurisdiction: string;
   readonly events: { create: string; update: string; submit: string };
   /**
    * Where each answer is saved. An answer that is missing from here doesn't compile.
@@ -38,11 +41,17 @@ export class CcdDetails<Answers> {
    * parts are merged.
    */
   readonly fields: { [Question in keyof Answers]-?: string | ((answer: Required<Answers>[Question]) => CcdData) };
+  /** Any other CCD fields to save when the user submits, which come from the session instead of the answers. */
+  readonly extraFieldsOnSubmit?: (session: AppSession) => CcdData;
 
-  constructor(details: Pick<CcdDetails<Answers>, 'caseType' | 'events' | 'fields'>) {
+  constructor(
+    details: Pick<CcdDetails<Answers>, 'caseType' | 'jurisdiction' | 'events' | 'fields' | 'extraFieldsOnSubmit'>
+  ) {
     this.caseType = details.caseType;
+    this.jurisdiction = details.jurisdiction;
     this.events = details.events;
     this.fields = details.fields;
+    this.extraFieldsOnSubmit = details.extraFieldsOnSubmit;
   }
 
   /**
@@ -120,5 +129,32 @@ export class CcdDetails<Answers> {
       }
     }
     return update;
+  }
+
+  /**
+   * Works out what to send to CCD when the user submits: every answer, whether or not it was saved earlier. It also blanks
+   * any field that was sent earlier in the journey but isn't used by any answer now. Usually those are blank already, and
+   * this makes sure of it. So whatever happened on the way, the submitted case has the answers that the user checked.
+   *
+   * For example, if the user first gave a witness, then said that there wasn't one:
+   *
+   *     toCcdSubmission({ fullName: 'Sam Smith' }, ['appellantName', 'witness'], session)
+   *
+   * returns:
+   *
+   *     { appellantName: 'Sam Smith', witness: null }
+   *
+   * along with any `extraFieldsOnSubmit`.
+   *
+   * @param answers every answer in the journey
+   * @param sentFields the name of every CCD field that has been sent for this case
+   */
+  toCcdSubmission(answers: Partial<Answers>, sentFields: string[], session: AppSession): CcdData {
+    const submission: CcdData = {};
+    for (const field of sentFields) {
+      submission[field] = null;
+    }
+    Object.assign(submission, this.toCcdData(answers), this.extraFieldsOnSubmit?.(session));
+    return submission;
   }
 }

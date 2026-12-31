@@ -1,0 +1,17 @@
+{# Adds a second heading, and examples of what to upload. #}
+{% extends "uploads/upload-page.njk" %}
+
+{% set titleClasses = "govuk-!-margin-bottom-2" %}
+
+{% block after_title %}
+  <h2 class="govuk-heading-m">{{ documentsTitle }}</h2>
+{% endblock %}
+
+{% block after_paragraphs %}
+  <div class="govuk-body-m">
+    <ul>
+      {% for example in examples %}<li>{{ example }}</li>{% endfor %}
+    </ul>
+  </div>
+  <p class="govuk-body">{{ whyRelevant }}</p>
+{% endblock %}

@@ -27,6 +27,14 @@ export enum ErrorCode {
   INVALID_YEAR = 'invalidYear',
   INVALID_DATE_IN_FUTURE = 'invalidDateInFuture',
   INVALID_DATE_OBSOLETE = 'invalidDateObsolete',
+
+  // For pages where users upload files.
+  NO_FILE_CHOSEN = 'noFileChosen',
+  FILE_TOO_BIG = 'fileTooBig',
+  WRONG_FILE_TYPE = 'wrongFileType',
+  TOO_MANY_FILES = 'tooManyFiles',
+  /** Something went wrong while uploading or deleting a file. */
+  UPLOAD_FAILED = 'uploadFailed',
 }
 
 export const isErrorCode = (value: string): value is ErrorCode => Object.values<string>(ErrorCode).includes(value);

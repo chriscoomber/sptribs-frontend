@@ -24,7 +24,17 @@ export interface JourneyState<Answers> {
   errors: Record<string, FormError[]>;
   /** The CCD case, once it has been created. */
   caseId?: string;
+  /**
+   * Every CCD field that has been sent for this case. That includes any where the save failed, because CCD sometimes saves
+   * a change and then fails to tell us.
+   */
+  sentCcdFields: string[];
   submitted: boolean;
+  /**
+   * Empty until the user submits. Then it has only the answers in the confirmation page's `answersToKeep`, such as an email
+   * address, and `accepted` is cleared.
+   */
+  confirmationAnswers: Partial<Answers>;
 }
 
 /** Accepted answers, by the path of the page that asked for them. */
@@ -34,8 +44,14 @@ const createState = <Answers>(): JourneyState<Answers> => ({
   rawInput: {},
   accepted: {},
   errors: {},
+  sentCcdFields: [],
   submitted: false,
+  confirmationAnswers: {},
 });
+
+/** Puts the accepted answers from every page into one object. */
+export const mergePages = <Answers>(accepted: AcceptedAnswers<Answers>): Partial<Answers> =>
+  Object.assign({}, ...Object.values(accepted));
 
 /**
  * The part of the session state associated with this journey. It is created if needed. Changes made to it are saved with
@@ -61,4 +77,12 @@ export const startJourney = <Answers>(session: AppSession, journey: Journey<Answ
   if (getJourneyState(session, journey).submitted) {
     session.journeys = { ...session.journeys, [journey.name]: createState() };
   }
+};
+
+/**
+ * Call this once every answer has been submitted to CCD. It clears everything the user entered from the session, apart from
+ * `confirmationAnswers`, which are the ones that the confirmation page shows.
+ */
+export const finishJourney = <Answers>(state: JourneyState<Answers>, confirmationAnswers: Partial<Answers>): void => {
+  Object.assign(state, createState(), { caseId: state.caseId, submitted: true, confirmationAnswers });
 };
