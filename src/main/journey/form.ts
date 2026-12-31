@@ -8,8 +8,10 @@ import { QuestionPage } from './page';
 import { RawInput } from './state';
 
 /** Picks out what was sent for each question on the page. Anything else in the POST request is ignored. */
-export const readForm = <Answers>(page: QuestionPage<Answers>, body: Record<string, unknown>): RawInput =>
-  Object.fromEntries(Object.keys(page.fields).map(question => [question, readAnswer(question, body)]));
+export const readForm = <Answers>(
+  page: Pick<QuestionPage<Answers>, 'fields'>,
+  body: Record<string, unknown>
+): RawInput => Object.fromEntries(Object.keys(page.fields).map(question => [question, readAnswer(question, body)]));
 
 /**
  * Some questions have several boxes, and the browser sends each one separately. They are put together here, so `born-day`
@@ -31,7 +33,7 @@ const readAnswer = (question: string, body: Record<string, unknown>): unknown =>
  * reported as missing, and not as being in the wrong format too.
  */
 export const validate = <Answers>(
-  page: QuestionPage<Answers>,
+  page: Pick<QuestionPage<Answers>, 'path' | 'schema'>,
   rawInput: RawInput
 ): { answers: Answers } | { errors: FormError[] } => {
   const result = page.schema.safeParse(rawInput);

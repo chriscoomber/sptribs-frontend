@@ -14,7 +14,7 @@ import { updateQuery } from '../steps/url-utils';
 import { getCcdClient } from './ccd/CcdClient';
 import { readForm, validate } from './form';
 import { Journey } from './journey';
-import { Page, PagePath, QuestionPage, isQuestionPage } from './page';
+import { ControllerClass, Page, PagePath, QuestionPage, isQuestionPage } from './page';
 import { acceptAnswers, getNextPage, getNextPageAfterChange, getRedirect, getRoute } from './route';
 import { AcceptedAnswers, JourneyState, getJourneyState } from './state';
 
@@ -24,7 +24,11 @@ const CHANGING_ANSWER = 'check-answers';
 /** Used in place of a question's name for an error that isn't about one question. The error summary has its wording. */
 const WHOLE_PAGE = '*';
 
-/** Shows one page of a journey, and deals with what the user submits on it. */
+/**
+ * Shows one page of a journey, and deals with what the user submits on it.
+ *
+ * This is all that most pages need. A page that does more can have its own controller, which extends this one.
+ */
 export class PageController<Answers> {
   constructor(
     protected readonly journey: Journey<Answers>,
@@ -95,9 +99,9 @@ export class PageController<Answers> {
   private async saveAnswers(
     req: AppRequest,
     state: JourneyState<Answers>,
-    page: QuestionPage<Partial<Answers>>
+    page: QuestionPage<Partial<Answers>, ControllerClass<Answers>>
   ): Promise<void> {
-    const rawInput = readForm(page, req.body as Record<string, unknown>);
+    const rawInput = readForm<Partial<Answers>>(page, req.body as Record<string, unknown>);
     state.rawInput[page.path] = rawInput;
 
     const result = validate(page, rawInput);

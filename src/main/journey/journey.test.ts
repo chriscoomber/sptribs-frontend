@@ -2,13 +2,15 @@ import { z } from 'zod';
 
 import { PARKING_APPEAL, ParkingAnswers } from '../../test/example-journey/journey';
 import { ANYTHING_ELSE } from '../../test/example-journey/pages/anything-else';
+import { BEFORE_YOU_SUBMIT } from '../../test/example-journey/pages/before-you-submit';
 import { HAS_WITNESS } from '../../test/example-journey/pages/has-witness';
 import { WITNESS_DETAILS } from '../../test/example-journey/pages/witness-details';
 import { YOUR_DETAILS } from '../../test/example-journey/pages/your-details';
 
+import { PageController } from './PageController';
 import { CcdDetails } from './ccd/ccd-details';
 import { Journey, defineJourney } from './journey';
-import { QuestionPage } from './page';
+import { InformationPage, QuestionPage } from './page';
 import { requiredText } from './schemas';
 
 const { pages: _pages, ...rest } = PARKING_APPEAL;
@@ -72,6 +74,23 @@ describe('mistakes that do not compile', () => {
         // @ts-expect-error there is no `hasWitnes`
         { page: WITNESS_DETAILS, showWhen: answers => answers.hasWitnes === 'Yes' },
         { page: ANYTHING_ELSE },
+      ],
+      ...rest,
+    });
+    expect(journey).toBeDefined();
+  });
+
+  test('a controller for a different journey', () => {
+    class OtherController extends PageController<{ favouriteColour: string }> {}
+    const otherPage: InformationPage<typeof OtherController> = { ...BEFORE_YOU_SUBMIT, controller: OtherController };
+    const journey: Journey<ParkingAnswers> = defineJourney({
+      pages: [
+        { page: YOUR_DETAILS },
+        { page: HAS_WITNESS },
+        { page: WITNESS_DETAILS },
+        { page: ANYTHING_ELSE },
+        // @ts-expect-error `OtherController` is for a journey that asks for `favouriteColour`
+        { page: otherPage },
       ],
       ...rest,
     });

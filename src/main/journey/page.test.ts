@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { PageController } from './PageController';
 import { ErrorCode } from './error-codes';
 import { QuestionPage, defineInformationPage, defineQuestionPage } from './page';
 import { requiredText } from './schemas';
@@ -56,6 +57,13 @@ describe('mistakes that do not compile', () => {
   test('a schema that returns the wrong type of answer', () => {
     // @ts-expect-error `name` should be a string
     const page: NamePage = defineQuestionPage({ path, schema: z.object({ name: z.number() }), fields, text });
+    expect(page).toBeDefined();
+  });
+
+  test('a controller that is not in the type of the page', () => {
+    class NameController extends PageController<{ name: string }> {}
+    // @ts-expect-error the type should be `QuestionPage<{ name: string }, typeof NameController>`
+    const page: NamePage = defineQuestionPage({ path, schema, fields, text, controller: NameController });
     expect(page).toBeDefined();
   });
 
