@@ -9,12 +9,6 @@ import { ErrorCode } from './error-codes';
 
 export type PagePath = `/${string}`;
 
-/** A page's wording in one language. Labels and hints can use any other names, which `fields` and templates look up. */
-export interface PageText {
-  title: string;
-  [name: string]: unknown;
-}
-
 /** What every page has. */
 interface BasePage {
   /** The whole path, including any part that the journey's pages share, such as `/parking-appeal/your-details`. */
@@ -54,6 +48,12 @@ export const isQuestionPage = <Answers>(page: Page<Answers>): page is QuestionPa
 
 /** Shows the title and then the questions, which is all that most pages need. */
 const DEFAULT_TEMPLATE = 'journey-page';
+
+/** A page's wording in one language. Labels and hints can use any other names, which `fields` and templates look up. */
+interface PageText {
+  title: string;
+  [name: string]: unknown;
+}
 
 /**
  * Wording for a page that asks questions. Every question needs an entry in `errors`.
