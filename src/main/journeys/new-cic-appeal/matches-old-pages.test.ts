@@ -2,6 +2,9 @@
  * Checks that the new pages do the same as the ones they will replace, by using both in the same way, and comparing what
  * the user sees and what is saved in CCD. This is deleted along with the old pages.
  */
+
+// Tells this lint rule that `expectSamePage` makes assertions too. By default, it only looks for `expect`.
+/* eslint jest/expect-expect: ['warn', { assertFunctionNames: ['expect', 'expectSamePage'] }] */
 import { omitBy } from 'lodash';
 
 import { TestApp } from '../../../test/unit/utils/testApp';

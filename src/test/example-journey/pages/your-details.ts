@@ -2,7 +2,6 @@ import { z } from 'zod';
 
 import { CaseDate } from '../../../main/app/case/case';
 import { ErrorCode } from '../../../main/journey/error-codes';
-import { DATE_BOXES } from '../../../main/journey/fields';
 import { QuestionPage, defineQuestionPage } from '../../../main/journey/page';
 import { filledInDate, realDate, requiredText, trimDate } from '../../../main/journey/schemas';
 
@@ -26,7 +25,11 @@ export const YOUR_DETAILS: QuestionPage<YourDetailsAnswers> = defineQuestionPage
       type: 'date',
       label: l => l.dateOfBirthLabel,
       hint: l => l.dateOfBirthHint,
-      values: DATE_BOXES,
+      values: [
+        { name: 'day', label: l => l.dateFormat['day'], classes: 'govuk-input--width-2' },
+        { name: 'month', label: l => l.dateFormat['month'], classes: 'govuk-input--width-2' },
+        { name: 'year', label: l => l.dateFormat['year'], classes: 'govuk-input--width-4' },
+      ],
     },
   },
   text: {

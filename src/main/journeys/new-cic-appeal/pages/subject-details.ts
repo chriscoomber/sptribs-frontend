@@ -2,7 +2,6 @@ import { z } from 'zod';
 
 import { CaseDate } from '../../../app/case/case';
 import { ErrorCode } from '../../../journey/error-codes';
-import { DATE_BOXES } from '../../../journey/fields';
 import { QuestionPage, defineQuestionPage } from '../../../journey/page';
 import {
   dateNotInFuture,
@@ -32,7 +31,26 @@ export const SUBJECT_DETAILS: QuestionPage<SubjectDetailsAnswers> = defineQuesti
       type: 'date',
       label: l => l.dateOfBirthLabel,
       hint: l => l.dateOfBirthHint,
-      values: DATE_BOXES,
+      values: [
+        {
+          name: 'day',
+          label: l => l.dateFormat['day'],
+          classes: 'govuk-input--width-2',
+          attributes: { maxLength: 2, pattern: '[0-9]*', inputMode: 'numeric' },
+        },
+        {
+          name: 'month',
+          label: l => l.dateFormat['month'],
+          classes: 'govuk-input--width-2',
+          attributes: { maxLength: 2, pattern: '[0-9]*', inputMode: 'numeric' },
+        },
+        {
+          name: 'year',
+          label: l => l.dateFormat['year'],
+          classes: 'govuk-input--width-4',
+          attributes: { maxLength: 4, pattern: '[0-9]*', inputMode: 'numeric' },
+        },
+      ],
     },
   },
   text: {

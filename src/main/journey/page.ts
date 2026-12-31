@@ -72,6 +72,12 @@ const DEFAULT_TEMPLATE = 'journey-page';
 
 /** A page's wording in one language. Labels and hints can use any other names, which `fields` and templates look up. */
 interface PageText {
+  /**
+   * Shown in the title of the browser's tab, and as the heading at the top of the page.
+   *
+   * If a page asks only one question, the question itself should be the heading, so that it isn't shown twice. To do that,
+   * give its field `label: l => l.title` and `isPageHeading: true`. The page then leaves out its own heading.
+   */
   title: string;
   /** Shown in grey under the title. */
   hint?: string;
