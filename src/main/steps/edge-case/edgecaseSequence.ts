@@ -4,7 +4,6 @@ import {
   CHECK_YOUR_ANSWERS,
   CICA_DECISION_DATE,
   CICA_REFERENCE_NUMBER,
-  COOKIES,
   EQUALITY,
   REPRESENTATION,
   REPRESENTATION_QUALIFIED,
@@ -67,10 +66,6 @@ export const edgecaseSequence: Step[] = [
   },
   {
     url: APPLICATION_SUBMITTED,
-    getNextStep: () => SUBJECT_DETAILS,
-  },
-  {
-    url: COOKIES,
     getNextStep: () => SUBJECT_DETAILS,
   },
 ];

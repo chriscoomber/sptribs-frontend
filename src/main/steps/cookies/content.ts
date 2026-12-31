@@ -1,5 +1,5 @@
-import { TranslationFn } from '../../../app/controller/GetController';
-import { ResourceReader } from '../../../modules/resourcereader/ResourceReader';
+import { TranslationFn } from '../../app/controller/GetController';
+import { ResourceReader } from '../../modules/resourcereader/ResourceReader';
 
 const resourceLoader = new ResourceReader();
 resourceLoader.Loader('cookies');

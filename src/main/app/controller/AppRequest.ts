@@ -25,7 +25,6 @@ export interface AppSession extends Session {
   caseDocuments: DocumentManagementFile[];
   supportingCaseDocuments: DocumentManagementFile[];
   otherCaseInformation: DocumentManagementFile[];
-  cookieMessage: boolean;
   user: UserDetails;
   idToken?: string;
   /** The appeal the user is making. */

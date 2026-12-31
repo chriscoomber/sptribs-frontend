@@ -23,11 +23,6 @@ describe('GetController', () => {
     const res = mockResponse();
     await controller.get(req, res);
 
-    req.query = {
-      analytics: 'off',
-      apm: 'off',
-    };
-
     expect(res.render).toHaveBeenCalledWith(expect.stringContaining('page'), expect.anything());
   });
 

@@ -1,15 +1,13 @@
 import autobind from 'autobind-decorator';
-import config from 'config';
 import { Response } from 'express';
 import Negotiator from 'negotiator';
 
 import { DocumentManagementFile } from '../../app/document/CaseDocumentManagementClient';
 import { LanguageToggle } from '../../modules/i18n';
 import { CommonContent, Language, generatePageContent } from '../../steps/common/common.content';
-import { TOGGLE_SWITCH } from '../../steps/common/constants/commonConstants';
 import { updateQuery } from '../../steps/url-utils';
 import * as Urls from '../../steps/urls';
-import { COOKIES, UPLOAD_APPEAL_FORM } from '../../steps/urls';
+import { UPLOAD_APPEAL_FORM } from '../../steps/urls';
 
 import { AppRequest } from './AppRequest';
 
@@ -24,7 +22,6 @@ export class GetController {
   ) {}
 
   public async get(req: AppRequest, res: Response): Promise<void> {
-    this.CookiePreferencesChanger(req, res);
     if (res.locals.isError || res.headersSent) {
       // If there's an async error, it will have already rendered an error page upstream,
       // so we don't want to call render again
@@ -77,65 +74,17 @@ export class GetController {
       documentId: req.query.hasOwnProperty('docId'),
       /*************************************** query @documentType  ***************************/
       documentType: req.query.hasOwnProperty('documentType'),
-      /*************************************** query @analytics for monitoring and performance ***************************/
-      cookieAnalytics: req.query.hasOwnProperty('analytics'),
-      /*************************************** query  @apm for monitoring and performance  ***************************/
-      cookieAPM: req.query.hasOwnProperty('apm'),
     };
-
-    /**
-     *
-     *                      This util allows to delete document
-     *                      the params it uses is @frontend-cookie-preferences
-     *                      This is used to check for current cookiesPreferences
-     *      ************************************ ************************************
-     *      ************************************  ************************************
-     *
-     */
-    const cookiesForPreferences = Object.prototype.hasOwnProperty.call(req.cookies, 'frontend-cookie-preferences')
-      ? JSON.parse(req.cookies['frontend-cookie-preferences'])
-      : {
-          analytics: 'off',
-          apm: 'off',
-        };
-
-    /**
-     *
-     *                      This util allows to delete document
-     *                      the params it uses is @frontend-cookie-preferences
-     *                      This is used to check for current cookiesPreferences
-     *      ************************************ ************************************
-     *      ************************************  ************************************
-     *
-     */
-    let pageRenderableContents = {
-      ...content,
-      cookiePreferences: cookiesForPreferences,
-      sessionErrors,
-      cookieMessage: false,
-      FileErrors,
-      htmlLang: language,
-      checkAnswers: 'check-answers' in req.query,
-    };
-
-    /**
-     *
-     *                      This util allows saved cookies to have redirect after successfully saving
-     *                      the params it uses is @frontend-cookie-preferences
-     *                      This is used to check for current cookiesPreferences
-     *      ************************************ ************************************
-     *      ************************************  ************************************
-     *
-     */
-    const cookieWithSaveQuery = COOKIES + '?togglesaveCookie=true';
-    const checkForCookieUrlAndQuery = req.url === cookieWithSaveQuery;
-    if (checkForCookieUrlAndQuery) {
-      pageRenderableContents = { ...pageRenderableContents, cookieMessage: true };
-    }
 
     const checkConditions = Object.values(RedirectConditions).includes(true);
     if (!checkConditions) {
-      res.render(this.view, pageRenderableContents);
+      res.render(this.view, {
+        ...content,
+        sessionErrors,
+        FileErrors,
+        htmlLang: language,
+        checkAnswers: 'check-answers' in req.query,
+      });
     }
   }
 
@@ -163,58 +112,6 @@ export class GetController {
       }
     }
   }
-
-  public CookiePreferencesChanger = (req: AppRequest, res: Response): void => {
-    //?analytics=off&apm=off
-    if (req.query.hasOwnProperty('analytics') && req.query.hasOwnProperty('apm')) {
-      let cookieExpiryDuration = Number(config.get('cookies.expiryTime'));
-      const TimeInADay = 24 * 60 * 60 * 1000;
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      cookieExpiryDuration = cookieExpiryDuration * TimeInADay; //cookie time in milliseconds
-      const CookiePreferences = {
-        analytics: '',
-        apm: '',
-      };
-      if (req.query.hasOwnProperty('analytics')) {
-        switch (req.query['analytics']) {
-          case TOGGLE_SWITCH.OFF:
-            CookiePreferences['analytics'] = TOGGLE_SWITCH.OFF;
-            break;
-
-          case TOGGLE_SWITCH.ON:
-            CookiePreferences['analytics'] = TOGGLE_SWITCH.ON;
-            break;
-
-          default:
-            CookiePreferences['analytics'] = TOGGLE_SWITCH.OFF;
-        }
-      }
-      if (req.query.hasOwnProperty('apm')) {
-        switch (req.query['apm']) {
-          case TOGGLE_SWITCH.OFF:
-            CookiePreferences['apm'] = TOGGLE_SWITCH.OFF;
-            break;
-
-          case TOGGLE_SWITCH.ON:
-            CookiePreferences['apm'] = TOGGLE_SWITCH.ON;
-            break;
-
-          default:
-            CookiePreferences['apm'] = TOGGLE_SWITCH.OFF;
-        }
-      }
-      const cookieValue = JSON.stringify(CookiePreferences);
-
-      res.cookie('frontend-cookie-preferences', cookieValue, {
-        maxAge: cookieExpiryDuration,
-        httpOnly: false,
-        encode: String,
-        secure: true,
-      });
-      const RedirectURL = COOKIES + '?togglesaveCookie=true';
-      res.redirect(this.maybeAddCheckAnswersQueryParam(req, RedirectURL));
-    }
-  };
 
   public async documentDeleteManager(req: AppRequest, res: Response, lang: Language): Promise<void> {
     if (
