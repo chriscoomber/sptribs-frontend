@@ -4,6 +4,7 @@ nodejs:
   ingressHost: ${SERVICE_FQDN}
   environment:
     RATE_LIMITER_DISABLED: true
+    NEW_CIC_PAGES_ENABLED: true
     REDIS_HOST: 'sptribs-frontend-aat.uksouth.redis.azure.net'
   keyVaults:
     sptribs:
