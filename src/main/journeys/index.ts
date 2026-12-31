@@ -10,7 +10,13 @@ import { saveSession } from '../journey/PageController';
 import { registerJourney } from '../journey/register';
 import { startJourney } from '../journey/state';
 
+import { NEW_CIC_APPEAL } from './new-cic-appeal/journey';
+
 export const registerJourneys = (app: Application): void => {
+  if (config.get<boolean>('featureFlags.newCicPages')) {
+    // These have the same paths as the old pages. Express uses whichever was added first.
+    registerJourney(app, NEW_CIC_APPEAL);
+  }
   if (config.get<boolean>('featureFlags.exampleJourney')) {
     registerExampleJourney(app);
   }

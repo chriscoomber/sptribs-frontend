@@ -37,6 +37,7 @@ The app uses [node-config](https://github.com/node-config/node-config). Values a
 | `APPINSIGHTS_KEY` | `appInsights.instrumentationKey` | empty | Application Insights |
 | `CASE_TYPE`, `JURISDICTION` | `caseType`, `jurisdiction` | `CriminalInjuriesCompensation`, `ST_CIC` | Case type for CCD and CDAM calls |
 | `EXAMPLE_JOURNEY_ENABLED` | `featureFlags.exampleJourney` | `false` | Adds the example journey at `/parking-appeal`. For developers only |
+| `NEW_CIC_PAGES_ENABLED` | `featureFlags.newCicPages` | `false` | Uses the new CIC pages (`src/main/journeys/new-cic-appeal`) instead of the old ones. Temporary, until the old pages are deleted |
 | `UPLOAD_TIMEOUT` | `uploadTimeout` | `60000` | Upload request timeout in milliseconds |
 | `TEST_PASSWORD` | `e2e.userTestPassword` | empty | Test use only |
 | `RATE_LIMITER_DISABLED` | read from `process.env` in `src/main/server.ts` | unset | Any value turns off the global rate limit of 30 requests per 15 seconds per client |
@@ -55,7 +56,7 @@ Other keys in `default.yaml` without an environment variable:
 | `cookies.expiryTime` | `365` | Cookie preferences lifetime in days |
 | `dynatrace.dynatraceUrl` | Dynatrace script URL | Real user monitoring script |
 
-There is no feature-flag service. Behaviour is controlled by the keys above, including the one under `featureFlags`, which has to be `true` or `false`. It is read when the app starts.
+There is no feature-flag service. Behaviour is controlled by the keys above, including the two under `featureFlags`, which have to be `true` or `false`. They are read when the app starts.
 
 ## Secrets
 

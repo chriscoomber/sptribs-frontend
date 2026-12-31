@@ -87,18 +87,24 @@ Set `PORT` or `MOCK_PORT` to change the ports. The mocks are written from this a
 
 The command sets `loadSecretsWithAzureCli` to `false`, so nothing is read from Key Vault, and uses dummy secrets instead.
 
-### Example journey
+### Example journey and new CIC pages
 
-`src/test/example-journey` is a made-up journey that shows how to add a new type of appeal. A feature flag, which is off by default, adds it to the app. To turn it on, put this in `config/local-development.yaml` (see [Your own settings](#your-own-settings)):
+Two feature flags are off by default. To turn them on, put this in `config/local-development.yaml` (see [Your own settings](#your-own-settings)):
 
 ```yaml
 featureFlags:
   exampleJourney: true
+  newCicPages: true
 ```
 
-You can also set the environment variable `EXAMPLE_JOURNEY_ENABLED=true`. Run `yarn start-with-mocks`, sign in, then open <http://localhost:3001/parking-appeal>. It only works with the mock services, because its case type doesn't exist in CCD.
+| Flag | Environment variable | What it does |
+|---|---|---|
+| `exampleJourney` | `EXAMPLE_JOURNEY_ENABLED` | Adds the example journey in `src/test/example-journey`. Sign in, then open <http://localhost:3001/parking-appeal> |
+| `newCicPages` | `NEW_CIC_PAGES_ENABLED` | Uses the new CIC pages in `src/main/journeys/new-cic-appeal`, at the same addresses as the old ones |
 
-The example isn't finished. For now it stops at check your answers, which only has its title. Submitting will be added in a later piece of work.
+The example journey only works with the mock services, because its case type doesn't exist in CCD. Some browser tests are written for the old CIC pages, so they fail with `newCicPages` on.
+
+Neither journey is finished. For now, both stop at check your answers, which only has its title, so an appeal can't be submitted with `newCicPages` on. Uploads, the equality questions and submitting will be added in a later piece of work.
 
 ### With Docker
 

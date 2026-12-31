@@ -57,6 +57,8 @@ documentUpload:
 featureFlags:
   # Adds the example journey in src/test/example-journey, at /parking-appeal
   exampleJourney: false
+  # Uses the new CIC pages in src/main/journeys/new-cic-appeal instead of the old ones. Remove this with the old pages.
+  newCicPages: false
 caseType: 'CriminalInjuriesCompensation'
 jurisdiction: 'ST_CIC'
 cookies:

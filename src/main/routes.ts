@@ -80,6 +80,7 @@ export class Routes {
     app.get(NOT_AUTHORISED, errorHandler(new CCDNotAuthorisedGetController().get));
     app.get(POSTCODE_ERROR_URL, errorHandler(new PostcodeErrorGetController().get));
 
+    // This has to come before the old pages, because the new CIC pages replace them when their feature flag is on.
     registerJourneys(app);
 
     for (const step of stepsWithContent) {
