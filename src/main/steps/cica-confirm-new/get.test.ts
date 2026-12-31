@@ -17,7 +17,7 @@ describe('CicaConfirmNewGetController', () => {
 
   test('Should render the confirm new page in English', async () => {
     const req = mockRequest({
-      userCase: { ccdReferenceNumber: ccdReference },
+      session: { dashboardCase: { ccdReferenceNumber: ccdReference } },
     });
     const res = mockResponse();
 
@@ -27,17 +27,17 @@ describe('CicaConfirmNewGetController', () => {
       'cica-confirm-new/template',
       expect.objectContaining({
         ...translations.en,
-        line1: `${translations.en.line1Part1}${ccdReference}${translations.en.line1Part2}`,
         errors: {
           ...errors.en,
         },
       })
     );
+    expect(res.locals.ccdReferenceNumber).toBe(ccdReference);
   });
 
   test('Should render the confirm new page in Welsh', async () => {
     const req = mockRequest({
-      userCase: { ccdReferenceNumber: ccdReference },
+      session: { dashboardCase: { ccdReferenceNumber: ccdReference } },
     });
     req.session.lang = 'cy';
 
@@ -49,27 +49,11 @@ describe('CicaConfirmNewGetController', () => {
       'cica-confirm-new/template',
       expect.objectContaining({
         ...translations.cy,
-        line1: `${translations.cy.line1Part1}${ccdReference}${translations.cy.line1Part2}`,
         errors: {
           ...errors.cy,
         },
       })
     );
-  });
-
-  test('Should default ccd reference to empty string when missing', async () => {
-    const req = mockRequest({
-      userCase: {},
-    });
-    const res = mockResponse();
-
-    await controller.get(req, res);
-
-    expect(res.render).toHaveBeenCalledWith(
-      expect.any(String),
-      expect.objectContaining({
-        line1: `${translations.en.line1Part1}${''}${translations.en.line1Part2}`,
-      })
-    );
+    expect(res.locals.ccdReferenceNumber).toBe(ccdReference);
   });
 });

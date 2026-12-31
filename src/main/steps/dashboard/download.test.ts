@@ -17,6 +17,7 @@ describe('DocumentDownloadController', () => {
         documentId: '12345678-1234-1234-1234-123456789012',
       },
       session: {
+        dashboardCase: { id: '1234', ccdReferenceNumber: '1234' },
         validatedPostcode: 'SW1A 1AA',
       },
     });
@@ -70,7 +71,10 @@ describe('DocumentDownloadController', () => {
   });
 
   test('should return 400 if documentId is missing', async () => {
-    const req = mockRequest({ query: {} });
+    const req = mockRequest({
+      query: {},
+      session: { dashboardCase: { id: '1234', ccdReferenceNumber: '1234' } },
+    });
     const res = mockResponse();
     res.status = jest.fn().mockReturnValue(res);
     res.send = jest.fn();
@@ -81,13 +85,13 @@ describe('DocumentDownloadController', () => {
     expect(res.send).toHaveBeenCalledWith('Document ID is required');
   });
 
-  test('should return 400 if userCase.id (ccdReference) is missing', async () => {
+  test('should return 400 if the dashboard case is missing', async () => {
     const req = mockRequest({
       query: {
         documentId: '12345678-1234-1234-1234-123456789012',
       },
       session: {
-        userCase: null as any,
+        dashboardCase: undefined,
       },
     });
     const res = mockResponse();
@@ -106,6 +110,7 @@ describe('DocumentDownloadController', () => {
         documentId: '12345678-1234-1234-1234-123456789012',
       },
       session: {
+        dashboardCase: { id: '1234', ccdReferenceNumber: '1234' },
         validatedPostcode: undefined,
       },
     });
@@ -125,6 +130,7 @@ describe('DocumentDownloadController', () => {
         documentId: '12345678-1234-1234-1234-123456789012',
       },
       session: {
+        dashboardCase: { id: '1234', ccdReferenceNumber: '1234' },
         validatedPostcode: 'SW1A 1AA',
       },
     });
@@ -149,6 +155,7 @@ describe('DocumentDownloadController', () => {
         documentId: '12345678-1234-1234-1234-123456789012',
       },
       session: {
+        dashboardCase: { id: '1234', ccdReferenceNumber: '1234' },
         validatedPostcode: 'SW1A 1AA',
       },
     });
@@ -186,6 +193,7 @@ describe('DocumentDownloadController', () => {
         documentId: '12345678-1234-1234-1234-123456789012',
       },
       session: {
+        dashboardCase: { id: '1234', ccdReferenceNumber: '1234' },
         validatedPostcode: 'SW1A 1AA',
       },
     });
@@ -225,6 +233,7 @@ describe('DocumentDownloadController', () => {
         documentId: '12345678-1234-1234-1234-123456789012',
       },
       session: {
+        dashboardCase: { id: '1234', ccdReferenceNumber: '1234' },
         validatedPostcode: 'SW1A 1AA',
       },
     });
@@ -262,6 +271,7 @@ describe('DocumentDownloadController', () => {
         documentId: '12345678-1234-1234-1234-123456789012',
       },
       session: {
+        dashboardCase: { id: '1234', ccdReferenceNumber: '1234' },
         validatedPostcode: 'SW1A 1AA',
       },
     });
@@ -295,6 +305,7 @@ describe('DocumentDownloadController', () => {
         documentId: '12345678-1234-1234-1234-123456789012',
       },
       session: {
+        dashboardCase: { id: '1234', ccdReferenceNumber: '1234' },
         validatedPostcode: 'SW1A 1AA',
       },
     });
@@ -328,6 +339,7 @@ describe('DocumentDownloadController', () => {
         documentId: '12345678-1234-1234-1234-123456789012',
       },
       session: {
+        dashboardCase: { id: '1234', ccdReferenceNumber: '1234' },
         validatedPostcode: 'SW1A 1AA',
       },
     });
@@ -361,7 +373,7 @@ describe('DocumentDownloadController', () => {
     };
     const req = mockRequest({
       query: { documentId: '12345678-1234-1234-1234-123456789012' },
-      session: { validatedPostcode: 'SW1A 1AA' },
+      session: { dashboardCase: { id: '1234', ccdReferenceNumber: '1234' }, validatedPostcode: 'SW1A 1AA' },
     });
     req.locals.api.downloadDocument = jest.fn().mockResolvedValue({
       data: mockStream,
@@ -398,7 +410,7 @@ describe('DocumentDownloadController', () => {
     };
     const req = mockRequest({
       query: { documentId: '12345678-1234-1234-1234-123456789012' },
-      session: { validatedPostcode: 'SW1A 1AA' },
+      session: { dashboardCase: { id: '1234', ccdReferenceNumber: '1234' }, validatedPostcode: 'SW1A 1AA' },
     });
     req.locals.api.downloadDocument = jest.fn().mockResolvedValue({
       data: mockStream,
@@ -460,7 +472,7 @@ describe('DocumentDownloadController', () => {
     };
     const req = mockRequest({
       query: { documentId: '12345678-1234-1234-1234-123456789012' },
-      session: { validatedPostcode: 'SW1A 1AA' },
+      session: { dashboardCase: { id: '1234', ccdReferenceNumber: '1234' }, validatedPostcode: 'SW1A 1AA' },
     });
     req.locals.api.downloadDocument = jest.fn().mockResolvedValue({
       data: mockStream,

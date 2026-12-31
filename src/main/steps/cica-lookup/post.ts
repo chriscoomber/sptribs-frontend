@@ -11,6 +11,7 @@ import {
   startDashboardJourney,
   trackDashboardEvent,
 } from '../dashboard-telemetry';
+import { startNewAppeal } from '../edge-case/startNewAppeal';
 import { CICA_CONFIRM_NEW, CICA_LOOKUP, CICA_POSTCODE_VERIFICATION, NOT_AUTHORISED, SUBJECT_DETAILS } from '../urls';
 
 import { form } from './content';
@@ -35,6 +36,7 @@ export default class CCDLookupPostController extends PostController<AnyObject> {
         next_step: 'subject_details',
       });
       req.body.ccdReference = '';
+      startNewAppeal(req);
       return this.redirect(req, res, SUBJECT_DETAILS);
     }
 
@@ -66,12 +68,8 @@ export default class CCDLookupPostController extends PostController<AnyObject> {
     try {
       await req.locals.api.checkCaseAccess(ccdReference);
 
-      // Access granted (200 OK) -> we update session.userCase with the inputted value ourselves.
-      req.session.userCase = {
-        id: ccdReference,
-        state: '',
-        ccdReferenceNumber: ccdReference,
-      } as any;
+      // Access granted (200 OK)
+      req.session.dashboardCase = { id: ccdReference, ccdReferenceNumber: ccdReference };
 
       const durationMs = Date.now() - startedAt;
       trackDashboardEvent(req, {
@@ -92,7 +90,7 @@ export default class CCDLookupPostController extends PostController<AnyObject> {
         case 404:
           this.logLookupFailure(req, attemptId, startedAt, status, 'case_not_found', 'cica_confirm_new');
           // No case exists → offer to start new, need to update the next page too!
-          req.session.userCase = this.buildEmptyCase(ccdReference);
+          req.session.dashboardCase = { ccdReferenceNumber: ccdReference };
           return this.redirect(req, res, CICA_CONFIRM_NEW);
 
         case 403:
@@ -111,7 +109,7 @@ export default class CCDLookupPostController extends PostController<AnyObject> {
         default:
           this.logLookupFailure(req, attemptId, startedAt, status, classifyDashboardError(error), 'cica_confirm_new');
           // 500 / unexpected → fail safe
-          req.session.userCase = this.buildEmptyCase(ccdReference);
+          req.session.dashboardCase = { ccdReferenceNumber: ccdReference };
           return this.redirect(req, res, CICA_CONFIRM_NEW);
       }
     }
@@ -140,13 +138,5 @@ export default class CCDLookupPostController extends PostController<AnyObject> {
       },
       'error'
     );
-  }
-
-  private buildEmptyCase(ccdReference: string) {
-    return {
-      id: '',
-      state: '',
-      ccdReferenceNumber: ccdReference,
-    } as any;
   }
 }

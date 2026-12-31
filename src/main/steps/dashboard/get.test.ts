@@ -11,7 +11,7 @@ describe('DashboardGetController', () => {
   test('should redirect to CICA lookup if no case in session', async () => {
     const req = mockRequest({
       session: {
-        userCase: undefined,
+        dashboardCase: undefined,
       },
     });
     const res = mockResponse();
@@ -24,9 +24,7 @@ describe('DashboardGetController', () => {
   test('should redirect to CICA lookup if case has no id', async () => {
     const req = mockRequest({
       session: {
-        userCase: {
-          state: State.Submitted,
-        },
+        dashboardCase: { ccdReferenceNumber: '123' },
       },
     });
     const res = mockResponse();
@@ -39,10 +37,7 @@ describe('DashboardGetController', () => {
   test('should redirect to CICA postcode verification if case has id but no postcode in session', async () => {
     const req = mockRequest({
       session: {
-        userCase: {
-          id: '1624351572550046',
-          state: State.Submitted,
-        },
+        dashboardCase: { id: '1624351572550046', ccdReferenceNumber: '1624351572550046' },
         validatedPostcode: undefined,
       },
     });
@@ -56,10 +51,7 @@ describe('DashboardGetController', () => {
   test('should load empty dashboard with no docs returned', async () => {
     const req = mockRequest({
       session: {
-        userCase: {
-          id: '1624351572550046',
-          state: State.DSS_Submitted,
-        },
+        dashboardCase: { id: '1624351572550046', ccdReferenceNumber: '1624351572550046' },
         validatedPostcode: 'SW1A 1AA',
       },
     });
@@ -111,10 +103,7 @@ describe('DashboardGetController', () => {
   test('should handle errors and redirect to CICA lookup', async () => {
     const req = mockRequest({
       session: {
-        userCase: {
-          id: '123',
-          state: State.Submitted,
-        },
+        dashboardCase: { id: '123', ccdReferenceNumber: '123' },
         validatedPostcode: 'SW1A 1AA',
       },
     });
@@ -140,15 +129,13 @@ describe('DashboardGetController', () => {
   test('should retain completed upstream duration when rendering fails', async () => {
     const req = mockRequest({
       session: {
-        userCase: {
-          id: '123',
-          state: State.Submitted,
-        },
+        dashboardCase: { id: '123', ccdReferenceNumber: '123' },
         validatedPostcode: 'SW1A 1AA',
       },
     });
 
     req.locals.api.getDocumentsByCaseId = jest.fn().mockResolvedValue({
+      cicaCaseResponse: { id: '123', state: State.Submitted, data: {} },
       documentResponse: {},
     });
 
@@ -174,10 +161,7 @@ describe('DashboardGetController', () => {
   test('should handle 401 errors with postcode mismatch, clear postcode and redirect to POSTCODE_ERROR_URL', async () => {
     const req = mockRequest({
       session: {
-        userCase: {
-          id: '123',
-          state: State.Submitted,
-        },
+        dashboardCase: { id: '123', ccdReferenceNumber: '123' },
         validatedPostcode: 'SW1A 1AA',
       },
     });
@@ -209,10 +193,7 @@ describe('DashboardGetController', () => {
   test('should handle 403 errors, clear postcode and redirect to NOT_AUTHORISED', async () => {
     const req = mockRequest({
       session: {
-        userCase: {
-          id: '123',
-          state: State.Submitted,
-        },
+        dashboardCase: { id: '123', ccdReferenceNumber: '123' },
         validatedPostcode: 'SW1A 1AA',
       },
     });
@@ -242,11 +223,7 @@ describe('DashboardGetController', () => {
   test('should extract and format multiple documents from fresh API call', async () => {
     const req = mockRequest({
       session: {
-        userCase: {
-          id: '123',
-          state: State.Submitted,
-          subjectFullName: 'Jane Doe',
-        },
+        dashboardCase: { id: '123', ccdReferenceNumber: '123' },
         validatedPostcode: 'SW1A 1AA',
       },
     });
@@ -329,6 +306,8 @@ describe('DashboardGetController', () => {
     expect(res.locals.latestCaseBundleDocuments[0].downloaded).toBe(false);
 
     expect(res.locals.userFullName).toBe('Jane Doe');
+    expect(res.locals.caseNumber).toBe('123');
+    expect(req.session.userCase).toEqual({ id: '1234' });
 
     expect(res.locals.hasDocuments).toBe(true);
     expect(req.locals.logger.info).toHaveBeenCalledWith(
@@ -352,10 +331,7 @@ describe('DashboardGetController', () => {
   test('should handle case with no document collections', async () => {
     const req = mockRequest({
       session: {
-        userCase: {
-          id: '123',
-          state: State.Submitted,
-        },
+        dashboardCase: { id: '123', ccdReferenceNumber: '123' },
         validatedPostcode: 'SW1A 1AA',
       },
     });
@@ -396,10 +372,7 @@ describe('DashboardGetController', () => {
 
     const req = mockRequest({
       session: {
-        userCase: {
-          id: '123',
-          state: State.Submitted,
-        },
+        dashboardCase: { id: '123', ccdReferenceNumber: '123' },
         validatedPostcode: 'SW1A 1AA',
       },
     });
@@ -448,10 +421,7 @@ describe('DashboardGetController', () => {
   test('should skip documents without valid document ID in URL', async () => {
     const req = mockRequest({
       session: {
-        userCase: {
-          id: '123',
-          state: State.Submitted,
-        },
+        dashboardCase: { id: '123', ccdReferenceNumber: '123' },
         validatedPostcode: 'SW1A 1AA',
       },
     });
@@ -509,10 +479,7 @@ describe('DashboardGetController', () => {
 
     const req = mockRequest({
       session: {
-        userCase: {
-          id: '123',
-          state: State.Submitted,
-        },
+        dashboardCase: { id: '123', ccdReferenceNumber: '123' },
         validatedPostcode: 'SW1A 1AA',
       },
     });
@@ -560,10 +527,7 @@ describe('DashboardGetController', () => {
 
     const req = mockRequest({
       session: {
-        userCase: {
-          id: '123',
-          state: State.Submitted,
-        },
+        dashboardCase: { id: '123', ccdReferenceNumber: '123' },
         validatedPostcode: 'SW1A 1AA',
       },
     });

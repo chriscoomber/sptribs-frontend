@@ -69,6 +69,7 @@ describe('Submit case controller', () => {
     );
     expect(getNextStepUrlMock).not.toHaveBeenCalled();
     expect(res.redirect).toHaveBeenCalledWith(CHECK_YOUR_ANSWERS + '#');
+    expect(req.session.isAppealSubmitted).toBeUndefined();
     expect(req.session.errors).not.toEqual(errors);
   });
 
@@ -169,7 +170,9 @@ describe('LanguagePreference passed to Case API for email notifications', () => 
       CITIZEN_CIC_SUBMIT_CASE,
       'mock-event-token'
     );
-    expect(res.redirect).toHaveBeenCalledWith(APPLICATION_SUBMITTED);
+    expect(res.redirect).toHaveBeenCalledWith(APPLICATION_SUBMITTED + '#');
+    expect(req.session.isAppealSubmitted).toBe(true);
+    expect(req.session.save).toHaveBeenCalled();
   });
 
   it('should pass welsh as LanguagePreference if welsh set on lang session variable', async () => {
@@ -187,6 +190,6 @@ describe('LanguagePreference passed to Case API for email notifications', () => 
       'mock-event-token'
     );
 
-    expect(res.redirect).toHaveBeenCalledWith(APPLICATION_SUBMITTED);
+    expect(res.redirect).toHaveBeenCalledWith(APPLICATION_SUBMITTED + '#');
   });
 });

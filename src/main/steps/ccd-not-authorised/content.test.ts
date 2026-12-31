@@ -26,7 +26,6 @@ const cyContent = {
 describe('ccd not authorised > content', () => {
   const commonContent = generatePageContent({
     language: EN,
-    userCase: { ccdReferenceNumber: '1234567890123456' },
   }) as CommonContent;
 
   test('should return correct english content', () => {
@@ -35,10 +34,5 @@ describe('ccd not authorised > content', () => {
 
   test('should return correct welsh content', () => {
     languageAssertions(CY, cyContent, () => generateContent({ ...commonContent, language: CY }));
-  });
-
-  test('should include ccd reference', () => {
-    const result = generateContent(commonContent);
-    expect(result.reference).toBe('1234567890123456');
   });
 });

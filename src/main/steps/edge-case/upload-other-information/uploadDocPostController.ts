@@ -1,5 +1,7 @@
 import autobind from 'autobind-decorator';
 
+import { AppRequest } from '../../../app/controller/AppRequest';
+import { AnyObject } from '../../../app/controller/PostController';
 import { FileMimeTypeInfo, FileType, UploadController } from '../../../app/controller/UploadController';
 import { FormFields, FormFieldsFn } from '../../../app/form/Form';
 import { EQUALITY, UPLOAD_OTHER_INFORMATION } from '../../urls';
@@ -32,6 +34,14 @@ export default class UploadDocumentController extends UploadController {
 
   protected shouldSetUpFormData(): boolean {
     return true;
+  }
+
+  protected setUpForm(req: AppRequest<AnyObject>): void {
+    super.setUpForm(req);
+    // The page's template adds this question itself, so it isn't in the form's fields
+    if ('additionalInformation' in req.body) {
+      req.session.userCase.additionalInformation = req.body.additionalInformation as string;
+    }
   }
 
   public getAcceptedFileMimeType(): Partial<Record<keyof FileType, keyof FileMimeTypeInfo>> {

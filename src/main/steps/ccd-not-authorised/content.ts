@@ -15,19 +15,15 @@ export const generateContent: TranslationFn = content => {
 
   const Translations = resourceLoader.getFileContents().translations;
 
-  const ccdReference = content.userCase?.ccdReferenceNumber || '';
-
   const en = () => {
     return {
       ...Translations.en,
-      reference: ccdReference,
     };
   };
 
   const cy = () => {
     return {
       ...Translations.cy,
-      reference: ccdReference,
     };
   };
 

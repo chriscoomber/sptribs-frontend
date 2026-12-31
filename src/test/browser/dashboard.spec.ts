@@ -2,7 +2,7 @@ import { Page, expect, test } from '@playwright/test';
 
 import { EXISTING_CASE, EXISTING_CASE_POSTCODE, FORBIDDEN_CASE } from '../local/mock-services';
 
-import { clickContinue, expectPath } from './new-appeal';
+import { answerPagesUntil, ccdEventsFor, clickContinue, expectPath, newAppeal, startAppeal } from './new-appeal';
 
 const lookUp = async (page: Page, caseReference: string): Promise<void> => {
   await page.goto('/login');
@@ -46,4 +46,24 @@ test('offers a new appeal when the case is not found', async ({ page }) => {
   await page.locator('input[type=radio]').first().check();
   await clickContinue(page);
   await expectPath(page, '/subject-details');
+});
+
+test('an unfinished appeal is kept while the dashboard is used', async ({ page }) => {
+  const appeal = newAppeal();
+  await startAppeal(page);
+  await answerPagesUntil(page, appeal, '/representation');
+
+  await lookUp(page, EXISTING_CASE);
+  await enterPostcode(page, EXISTING_CASE_POSTCODE);
+  await expectPath(page, '/dashboard');
+  await lookUp(page, '9999888877776666');
+  await expectPath(page, '/cica-confirm-new');
+  await page.locator('input[value=Yes]').check();
+  await clickContinue(page);
+
+  await expectPath(page, '/subject-details');
+  await expect(page.locator('#subjectFullName')).toHaveValue(appeal.subjectName);
+  await answerPagesUntil(page, appeal, '/cica-reference-number');
+  const events = (await ccdEventsFor(appeal)).map(event => event.type);
+  expect(events).toEqual(['citizen-cic-create-dss-application', 'citizen-cic-update-dss-application']);
 });

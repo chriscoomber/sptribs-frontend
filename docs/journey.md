@@ -50,7 +50,7 @@ Calls to CCD, `sptribs-case-api` and CDAM carry two tokens: the user's IDAM acce
 
 | Step | Controller | Behaviour |
 |---|---|---|
-| `/cica-lookup` | `src/main/steps/cica-lookup/post.ts` | Calls `GET /cases/cica/{ccdReference}/access` on `sptribs-case-api`. 200 sets `session.userCase.id` and goes to postcode verification. 404 goes to `/cica-confirm-new`. 403 goes to `/not-authorised`. 400 returns to the lookup with an error; any other failure goes to `/cica-confirm-new`. Cancel goes to `/subject-details` |
+| `/cica-lookup` | `src/main/steps/cica-lookup/post.ts` | Calls `GET /cases/cica/{ccdReference}/access` on `sptribs-case-api`. 200 sets `session.dashboardCase` and goes to postcode verification. 404 goes to `/cica-confirm-new`. 403 goes to `/not-authorised`. 400 returns to the lookup with an error; any other failure goes to `/cica-confirm-new`. Cancel goes to `/subject-details` |
 | `/cica-confirm-new` | `src/main/steps/cica-confirm-new/post.ts` | Confirms the citizen wants a new application, then goes to `/subject-details` |
 | `/cica-postcode-verification` | `src/main/steps/cica-postcode-verification/post.ts` | Stores the postcode in `session.validatedPostcode` and redirects to `/dashboard`. The postcode is checked by the back end, not here |
 | `/dashboard` | `src/main/steps/dashboard/get.ts` | Needs both the case ID and the postcode in the session, and otherwise redirects to the page that collects the missing one. Calls `GET /cases/CIC/{ccdReference}/documents` with the postcode in an `X-Postcode` header. A 401 goes to `/postcode-error`, a 403 to `/not-authorised`, and any other failure back to `/cica-lookup` |
@@ -136,7 +136,7 @@ Sessions use `express-session` (`src/main/modules/session/index.ts`):
 | Flags | `httpOnly`; `secure` outside development mode |
 | Store | Redis (`connect-redis`, TLS, 15-second connect timeout) when `session.redis.host` is set; otherwise a file store in `/tmp` |
 
-The session holds the signed-in user, the case being worked on (`session.userCase`), uploaded document references, the validated postcode, the language choice and the telemetry journey ID. When the session expires the citizen is signed out and unsaved form entries are lost. `/keep-alive` lets the page extend the session, and `/timed-out` is shown after expiry.
+The session holds the signed-in user, the appeal being made (`session.userCase`), the existing case opened from the dashboard (`session.dashboardCase`), uploaded document references, the validated postcode, the language choice and the telemetry journey ID. When the session expires the citizen is signed out and unsaved form entries are lost. `/keep-alive` lets the page extend the session, and `/timed-out` is shown after expiry.
 
 ## Welsh
 

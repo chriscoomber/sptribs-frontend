@@ -60,7 +60,7 @@ export default class DocumentDownloadController {
 
     try {
       const documentId = req.query.documentId as string;
-      const ccdReference = req.session.userCase?.id;
+      const ccdReference = req.session.dashboardCase?.id;
       const postcode = req.session.validatedPostcode;
 
       if (!ccdReference) {
