@@ -33,3 +33,7 @@ appInsights:
   instrumentationKey: APPINSIGHTS_KEY
 caseType: CASE_TYPE
 jurisdiction: JURISDICTION
+featureFlags:
+  exampleJourney:
+    __name: EXAMPLE_JOURNEY_ENABLED
+    __format: json

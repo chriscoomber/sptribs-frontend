@@ -2,6 +2,7 @@ import { Request } from 'express';
 import { Session } from 'express-session';
 import type { LoggerInstance } from 'winston';
 
+import type { JourneyState } from '../../journey/state';
 import { CaseApi } from '../case/CaseApi';
 import { Case, CaseWithId } from '../case/case';
 import { CaseDocumentManagementClient, DocumentManagementFile } from '../document/CaseDocumentManagementClient';
@@ -27,7 +28,12 @@ export interface AppSession extends Session {
   otherCaseInformation: DocumentManagementFile[];
   user: UserDetails;
   idToken?: string;
-  /** The appeal the user is making. */
+  /**
+   * What the user has entered in each journey, by the journey's name. This will replace `userCase` once the CIC appeal
+   * moves to the code in `src/main/journey`.
+   */
+  journeys?: Record<string, JourneyState<unknown>>;
+  /** The appeal the user is making. To be replaced by `journeys`. */
   userCase: CaseWithId;
   /** Set once `userCase` has been submitted, so that the next appeal starts afresh. */
   isAppealSubmitted?: boolean;

@@ -5,6 +5,7 @@ import { Application, NextFunction, Request, RequestHandler, Response } from 'ex
 import { GetController } from './app/controller/GetController';
 import { PostController } from './app/controller/PostController';
 import { KeepAliveController } from './app/keepalive/KeepAliveController';
+import { registerJourneys } from './journeys';
 import { stepsWithContent } from './steps';
 import { AccessibilityStatementGetController } from './steps/accessibility-statement/get';
 import CCDNotAuthorisedGetController from './steps/ccd-not-authorised/get';
@@ -78,6 +79,8 @@ export class Routes {
     app.post(CICA_POSTCODE_VERIFICATION, errorHandler(new PostcodeVerificationPostController().post));
     app.get(NOT_AUTHORISED, errorHandler(new CCDNotAuthorisedGetController().get));
     app.get(POSTCODE_ERROR_URL, errorHandler(new PostcodeErrorGetController().get));
+
+    registerJourneys(app);
 
     for (const step of stepsWithContent) {
       const files = fs.readdirSync(`${step.stepDir}`);

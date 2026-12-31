@@ -1,9 +1,8 @@
 import autobind from 'autobind-decorator';
 import { Response } from 'express';
-import Negotiator from 'negotiator';
 
 import { DocumentManagementFile } from '../../app/document/CaseDocumentManagementClient';
-import { LanguageToggle } from '../../modules/i18n';
+import { getPreferredLanguage } from '../../modules/i18n';
 import { CommonContent, Language, generatePageContent } from '../../steps/common/common.content';
 import { updateQuery } from '../../steps/url-utils';
 import * as Urls from '../../steps/urls';
@@ -28,7 +27,7 @@ export class GetController {
       return;
     }
 
-    const language = this.getPreferredLanguage(req) as Language;
+    const language = getPreferredLanguage(req);
 
     const sessionErrors = req.session?.errors || [];
     const FileErrors = req.session?.fileErrors || [];
@@ -86,23 +85,6 @@ export class GetController {
         checkAnswers: 'check-answers' in req.query,
       });
     }
-  }
-
-  private getPreferredLanguage(req: AppRequest) {
-    // User selected language
-    const requestedLanguage = req.query['lng'] as string;
-    if (LanguageToggle.supportedLanguages.includes(requestedLanguage)) {
-      return requestedLanguage;
-    }
-
-    // Saved session language
-    if (req.session?.lang) {
-      return req.session.lang;
-    }
-
-    // Browsers default language
-    const negotiator = new Negotiator(req);
-    return negotiator.language(LanguageToggle.supportedLanguages) || 'en';
   }
 
   public parseAndSetReturnUrl(req: AppRequest): void {

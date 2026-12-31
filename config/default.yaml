@@ -54,6 +54,9 @@ documentUpload:
     totalAdditionalDocuments: 20
     totalOtherInformation: 20
     sizeInBytes: 104857600
+featureFlags:
+  # Adds the example journey in src/test/example-journey, at /parking-appeal
+  exampleJourney: false
 caseType: 'CriminalInjuriesCompensation'
 jurisdiction: 'ST_CIC'
 cookies:

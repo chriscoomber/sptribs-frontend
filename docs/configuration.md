@@ -6,8 +6,9 @@ The app uses [node-config](https://github.com/node-config/node-config). Values a
 
 1. `config/default.yaml`
 2. `config/<NODE_ENV>.yaml` (`development.yaml`, `production.yaml`, `docker.yaml` or `test.yaml`)
-3. Environment variables listed in `config/custom-environment-variables.yaml`
-4. Secrets copied in by `src/main/modules/properties-volume/index.ts` (see [Secrets](#secrets))
+3. `config/local.yaml`, then `config/local-<NODE_ENV>.yaml`, if you have created them. Git ignores both. See [Your own settings](running-and-testing.md#your-own-settings)
+4. Environment variables listed in `config/custom-environment-variables.yaml`
+5. Secrets copied in by `src/main/modules/properties-volume/index.ts` (see [Secrets](#secrets))
 
 `yarn start` sets `NODE_ENV=production`. `yarn start:dev` sets `NODE_ENV=development`. Any `NODE_ENV` other than `production` puts the app in development mode (`app.locals.developmentMode`), which changes how secrets are loaded, turns off the `secure` cookie flag and builds the IDAM callback URL with `http://` and the configured port.
 
@@ -35,6 +36,7 @@ The app uses [node-config](https://github.com/node-config/node-config). Values a
 | `REDIS_HOST`, `REDIS_PORT` | `session.redis.host`, `.port` | empty, `10000` | Session store. With no host, sessions use a file store in `/tmp` |
 | `APPINSIGHTS_KEY` | `appInsights.instrumentationKey` | empty | Application Insights |
 | `CASE_TYPE`, `JURISDICTION` | `caseType`, `jurisdiction` | `CriminalInjuriesCompensation`, `ST_CIC` | Case type for CCD and CDAM calls |
+| `EXAMPLE_JOURNEY_ENABLED` | `featureFlags.exampleJourney` | `false` | Adds the example journey at `/parking-appeal`. For developers only |
 | `UPLOAD_TIMEOUT` | `uploadTimeout` | `60000` | Upload request timeout in milliseconds |
 | `TEST_PASSWORD` | `e2e.userTestPassword` | empty | Test use only |
 | `RATE_LIMITER_DISABLED` | read from `process.env` in `src/main/server.ts` | unset | Any value turns off the global rate limit of 30 requests per 15 seconds per client |
@@ -53,7 +55,7 @@ Other keys in `default.yaml` without an environment variable:
 | `cookies.expiryTime` | `365` | Cookie preferences lifetime in days |
 | `dynatrace.dynatraceUrl` | Dynatrace script URL | Real user monitoring script |
 
-There is no feature-flag service. Behaviour is controlled by the keys above.
+There is no feature-flag service. Behaviour is controlled by the keys above, including the one under `featureFlags`, which has to be `true` or `false`. It is read when the app starts.
 
 ## Secrets
 
