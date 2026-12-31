@@ -8,12 +8,15 @@
 {{ govukFileUpload({
   id: "file-upload-1",
   name: "documents",
+  classes: "govuk-!-margin-bottom-1",
   label: { text: getContent(field.label) },
   errorMessage: getError(fieldName)
 }) }}
 
 {% for fieldName, field in descriptionFields %}
-  {% include "./" + field.type + ".njk" %}
+  <div class="govuk-!-margin-top-8">
+    {% include "./" + field.type + ".njk" %}
+  </div>
 {% endfor %}
 
 <p class="govuk-body">{{ uploadGuidance }}</p>

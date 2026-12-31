@@ -24,15 +24,17 @@
   {% endset %}
   {{ govukDetails({ summaryText: requirementsLabel, html: requirementsHtml }) }}
 
-  {# Each file has its own form, because a form can't go inside another one. #}
-  <ul id="filesUploaded" class="govuk-list">
+  {% if uploadedDocuments | length == 0 %}
+    <div class="govuk-section-break govuk-section-break--visible govuk-!-padding-bottom-3"></div>
+  {% endif %}
+  {# Each file has its own form, because a form can't go inside another one. sptribs-e2etests needs each name to be
+     directly in the <li>. #}
+  <ul id="filesUploaded" class="govuk-list govuk-!-margin-bottom-9">
     {% for document in uploadedDocuments %}
       <li class="uploadedFile govuk-!-padding-top-2 govuk-!-padding-bottom-3 govuk-section-break govuk-section-break--visible">
-        <span>
-          {{ document.name }}
-          {% if document.description %}<br><br>{{ document.description }}{% endif %}
-        </span>
-        <form method="post" action="">
+        {{ document.name }}
+        {% if document.description %}<br><br>{{ document.description }}{% endif %}
+        <form class="float-right" method="post" action="">
           <input type="hidden" name="_csrf" value="{{ csrfToken }}">
           <button
             type="submit"
@@ -52,12 +54,15 @@
   <form class="formRow" method="post" action="" enctype="multipart/form-data" novalidate>
     <input type="hidden" name="_csrf" value="{{ csrfToken }}">
     {% include "common/form/fields.njk" %}
-    {{ govukButton({
-      text: continue,
-      name: "saveAndContinue",
-      value: "true",
-      id: "main-form-submit",
-      preventDoubleClick: true
-    }) }}
+    {# On a line of its own, below the button to upload a file. #}
+    <div>
+      {{ govukButton({
+        text: continue,
+        name: "saveAndContinue",
+        value: "true",
+        id: "main-form-submit",
+        preventDoubleClick: true
+      }) }}
+    </div>
   </form>
 {% endblock %}
