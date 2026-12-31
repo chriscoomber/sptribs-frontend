@@ -8,12 +8,14 @@ interface Answers {
 
 const ccd = new CcdDetails<Answers>({
   caseType: 'ParkingAppeal',
+  jurisdiction: 'ParkingTribunal',
   events: { create: 'create', update: 'update', submit: 'submit' },
   fields: {
     fullName: 'appellantName',
     witnessName: name => ({ witness: { name } }),
     witnessPhoneNumber: phoneNumber => ({ witness: { phoneNumber } }),
   },
+  extraFieldsOnSubmit: language => ({ language }),
 });
 
 const fullName = 'Sam Smith';
@@ -60,5 +62,15 @@ describe('toCcdUpdate', () => {
 
   test('blanks a field when every part of it is removed', () => {
     expect(ccd.toCcdUpdate(allAnswers, { fullName })).toEqual({ witness: null });
+  });
+});
+
+describe('toCcdSubmission', () => {
+  test('sends every answer, and blanks any other field that was sent earlier', () => {
+    expect(ccd.toCcdSubmission({ fullName }, ['appellantName', 'witness'], 'cy')).toEqual({
+      appellantName: fullName,
+      witness: null,
+      language: 'cy',
+    });
   });
 });

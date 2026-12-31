@@ -1,90 +1,49 @@
-/**
- * Runs the example journey in a real Express app with the real templates, and uses it as a browser without JavaScript
- * would. Only CCD is replaced.
- */
-import { PARKING_APPEAL, ParkingAnswers } from '../../test/example-journey/journey';
+/** Uses the example journey as a browser without JavaScript would. */
+import { PARKING_APPEAL } from '../../test/example-journey/journey';
 import * as AnythingElse from '../../test/example-journey/pages/anything-else';
 import * as AppealSubmitted from '../../test/example-journey/pages/appeal-submitted';
 import * as BeforeYouSubmit from '../../test/example-journey/pages/before-you-submit';
 import * as CheckYourAnswers from '../../test/example-journey/pages/check-your-answers';
 import * as HasWitness from '../../test/example-journey/pages/has-witness';
+import * as Photos from '../../test/example-journey/pages/photos';
 import * as WitnessDetails from '../../test/example-journey/pages/witness-details';
 import * as YourDetails from '../../test/example-journey/pages/your-details';
-import { TestApp } from '../../test/unit/utils/testApp';
+import {
+  CONTINUE,
+  DETAILS,
+  WITNESS,
+  app,
+  ccd,
+  completeUpTo,
+  getState,
+  useParkingAppeal,
+} from '../../test/unit/utils/parkingAppeal';
 import { generatePageContent } from '../steps/common/common.content';
 
-import * as CcdClientModule from './ccd/CcdClient';
 import { ErrorCode } from './error-codes';
-import { registerJourney } from './register';
-import { JourneyState, startJourney } from './state';
 
 const YOUR_DETAILS = YourDetails.YOUR_DETAILS.path;
 const HAS_WITNESS = HasWitness.HAS_WITNESS.path;
 const WITNESS_DETAILS = WitnessDetails.WITNESS_DETAILS.path;
 const ANYTHING_ELSE = AnythingElse.ANYTHING_ELSE.path;
+const PHOTOS = Photos.PHOTOS.path;
 const BEFORE_YOU_SUBMIT = BeforeYouSubmit.BEFORE_YOU_SUBMIT.path;
 const CHECK_YOUR_ANSWERS = CheckYourAnswers.CHECK_YOUR_ANSWERS.path;
 const APPEAL_SUBMITTED = AppealSubmitted.APPEAL_SUBMITTED.path;
 
-const DETAILS = {
-  fullName: 'Sam Smith',
-  'dateOfBirth-day': '1',
-  'dateOfBirth-month': '2',
-  'dateOfBirth-year': '1990',
-};
-
-const WITNESS = { witnessName: 'Jo Jones', witnessPhoneNumber: '01234 567890' };
-
-const ccd = { createCase: jest.fn(), updateCase: jest.fn() };
-
-const app = new TestApp<{ journeys?: Record<string, JourneyState<ParkingAnswers>> }>(express => {
-  express.get('/start', (req, res) => {
-    startJourney(req.session as never, PARKING_APPEAL);
-    res.redirect(YOUR_DETAILS);
-  });
-  registerJourney(express, PARKING_APPEAL);
-});
 const open = app.open.bind(app);
 const submit = app.submit.bind(app);
 
-const getState = () => app.session.journeys![PARKING_APPEAL.name];
-
-const completeUpTo = async (lastPage: string, witness = 'Yes') => {
-  const answers: [string, Record<string, string>][] = [
-    [YOUR_DETAILS, DETAILS],
-    [HAS_WITNESS, { hasWitness: witness }],
-    ...(witness === 'Yes' ? [[WITNESS_DETAILS, WITNESS] as [string, Record<string, string>]] : []),
-    [ANYTHING_ELSE, { anythingElse: '' }],
-  ];
-  for (const [path, body] of answers) {
-    await submit(path, body);
-    if (path === lastPage) {
-      return;
-    }
-  }
-};
-
 describe('PageController', () => {
-  beforeAll(async () => {
-    jest.spyOn(CcdClientModule, 'getCcdClient').mockReturnValue(ccd as never);
-    await app.start();
-  });
-
-  afterAll(() => app.stop());
-
-  beforeEach(() => {
-    jest.clearAllMocks();
-    app.session = {};
-    ccd.createCase.mockResolvedValue('1234');
-    ccd.updateCase.mockResolvedValue(undefined);
-  });
+  useParkingAppeal();
 
   describe('page order', () => {
     test('goes through every page in turn', async () => {
       expect(await submit(YOUR_DETAILS, DETAILS)).toBe(`${HAS_WITNESS}#`);
       expect(await submit(HAS_WITNESS, { hasWitness: 'Yes' })).toBe(`${WITNESS_DETAILS}#`);
       expect(await submit(WITNESS_DETAILS, WITNESS)).toBe(`${ANYTHING_ELSE}#`);
-      expect(await submit(ANYTHING_ELSE, { anythingElse: '' })).toBe(`${BEFORE_YOU_SUBMIT}#`);
+      expect(await submit(ANYTHING_ELSE, { anythingElse: '' })).toBe(`${PHOTOS}#`);
+      expect(await submit(PHOTOS, { ...CONTINUE, whatPhotoShows: '' })).toBe(`${BEFORE_YOU_SUBMIT}#`);
       expect(await submit(BEFORE_YOU_SUBMIT, {})).toBe(`${CHECK_YOUR_ANSWERS}#`);
       expect((await open(CHECK_YOUR_ANSWERS)).status).toBe(200);
     });
@@ -107,19 +66,19 @@ describe('PageController', () => {
     });
 
     test('sends the user to the last page when they open one that does not apply', async () => {
-      await completeUpTo(ANYTHING_ELSE, 'No');
+      await completeUpTo(PHOTOS, 'No');
       expect((await open(WITNESS_DETAILS)).redirect).toBe(CHECK_YOUR_ANSWERS);
     });
   });
 
   describe('changing an answer', () => {
     test('goes straight back to check your answers', async () => {
-      await completeUpTo(ANYTHING_ELSE);
+      await completeUpTo(PHOTOS);
       expect(await submit(`${YOUR_DETAILS}?check-answers`, DETAILS)).toBe(`${CHECK_YOUR_ANSWERS}#`);
     });
 
     test('asks any new questions first', async () => {
-      await completeUpTo(ANYTHING_ELSE, 'No');
+      await completeUpTo(PHOTOS, 'No');
       expect(await submit(`${HAS_WITNESS}?check-answers`, { hasWitness: 'Yes' })).toBe(
         `${WITNESS_DETAILS}?check-answers#`
       );
@@ -128,12 +87,15 @@ describe('PageController', () => {
     });
 
     test('forgets answers that no longer apply, and blanks them in CCD', async () => {
-      await completeUpTo(ANYTHING_ELSE);
+      await completeUpTo(PHOTOS);
       ccd.updateCase.mockClear();
 
       expect(await submit(`${HAS_WITNESS}?check-answers`, { hasWitness: 'No' })).toBe(`${CHECK_YOUR_ANSWERS}#`);
       expect(ccd.updateCase).toHaveBeenCalledTimes(1);
-      expect(ccd.updateCase).toHaveBeenCalledWith('1234', 'update-parking-appeal', { witness: null, hasWitness: 'No' });
+      expect(ccd.updateCase).toHaveBeenCalledWith('1234567812345678', 'update-parking-appeal', {
+        witness: null,
+        hasWitness: 'No',
+      });
       expect(JSON.stringify(app.session)).not.toContain('Jo Jones');
     });
 
@@ -201,7 +163,7 @@ describe('PageController', () => {
     test('ignores anything the page does not ask for', async () => {
       await submit(YOUR_DETAILS, { ...DETAILS, caseId: '9999', submitted: 'true', witnessName: 'Jo Jones' });
 
-      expect(getState().caseId).toBe('1234');
+      expect(getState().caseId).toBe('1234567812345678');
       expect(getState().submitted).toBe(false);
       expect(JSON.stringify(app.session)).not.toContain('Jo Jones');
     });
@@ -217,8 +179,8 @@ describe('PageController', () => {
         appellantDateOfBirth: '1990-02-01',
       });
       expect(ccd.updateCase.mock.calls).toEqual([
-        ['1234', 'update-parking-appeal', { hasWitness: 'Yes' }],
-        ['1234', 'update-parking-appeal', { witness: { name: 'Jo Jones', phoneNumber: '01234 567890' } }],
+        ['1234567812345678', 'update-parking-appeal', { hasWitness: 'Yes' }],
+        ['1234567812345678', 'update-parking-appeal', { witness: { name: 'Jo Jones', phoneNumber: '01234 567890' } }],
       ]);
     });
 
@@ -252,15 +214,16 @@ describe('PageController', () => {
   });
 
   test('shows only the confirmation page after submitting, until the user starts again', async () => {
-    await completeUpTo(ANYTHING_ELSE);
-    getState().submitted = true;
+    await completeUpTo(PHOTOS);
+    expect(await submit(CHECK_YOUR_ANSWERS, {})).toBe(`${APPEAL_SUBMITTED}#`);
 
     expect((await open(YOUR_DETAILS)).redirect).toBe(APPEAL_SUBMITTED);
     expect(await submit(YOUR_DETAILS, DETAILS)).toBe(APPEAL_SUBMITTED);
     expect((await open(APPEAL_SUBMITTED)).status).toBe(200);
 
     await open('/start');
-    expect(getState()).toEqual({ rawInput: {}, accepted: {}, errors: {}, submitted: false });
+    expect(getState()).toMatchObject({ rawInput: {}, accepted: {}, submitted: false });
+    expect(getState().caseId).toBeUndefined();
     expect((await open(YOUR_DETAILS)).status).toBe(200);
   });
 
@@ -279,8 +242,8 @@ describe('PageController', () => {
 
   test.each(['en', 'cy'] as const)("shows the journey's service name on every page (%s)", async language => {
     const { serviceName } = PARKING_APPEAL;
-    await completeUpTo(ANYTHING_ELSE);
-    for (const path of [YOUR_DETAILS, BEFORE_YOU_SUBMIT, CHECK_YOUR_ANSWERS]) {
+    await completeUpTo(PHOTOS);
+    for (const path of [YOUR_DETAILS, PHOTOS, BEFORE_YOU_SUBMIT, CHECK_YOUR_ANSWERS]) {
       const { html } = await open(`${path}?lng=${language}`);
       expect(html).toContain(`>${serviceName[language]}</a>`);
       expect(html.match(/<title>(.*?)<\/title>/s)?.[1]).toContain(serviceName[language]);

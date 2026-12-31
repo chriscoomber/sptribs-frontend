@@ -1,7 +1,7 @@
 /**
  * Sends a journey's answers to CCD.
  */
-import axios, { AxiosError, AxiosInstance } from 'axios';
+import axios, { AxiosInstance } from 'axios';
 import config from 'config';
 import { LoggerInstance } from 'winston';
 
@@ -9,6 +9,7 @@ import { getServiceAuthToken } from '../../app/auth/service/get-service-auth-tok
 import { UserDetails } from '../../app/controller/AppRequest';
 
 import { CcdData } from './ccd-details';
+import { requestAndLogErrors } from './request-and-log-errors';
 
 const MAX_RETRIES = 3;
 
@@ -26,7 +27,7 @@ export class CcdClient {
    * could create a second one.
    */
   public async createCase(caseType: string, event: string, data: CcdData): Promise<string> {
-    return this.requestAndLogErrors(async () => {
+    return requestAndLogErrors('CCD', this.logger, async () => {
       const trigger = await this.client.get(`/case-types/${caseType}/event-triggers/${event}`);
       const response = await this.client.post(`/case-types/${caseType}/cases`, {
         data,
@@ -42,7 +43,7 @@ export class CcdClient {
    * has changed.
    */
   public async updateCase(caseId: string, event: string, data: CcdData): Promise<void> {
-    return this.requestAndLogErrors(async () => {
+    return requestAndLogErrors('CCD', this.logger, async () => {
       const trigger = await this.client.get(`/cases/${caseId}/event-triggers/${event}`);
       const body = { data, event: { id: event }, event_token: trigger.data.token };
       for (let retries = 0; ; retries++) {
@@ -57,23 +58,6 @@ export class CcdClient {
         }
       }
     });
-  }
-
-  /**
-   * Makes a request to CCD. If it fails, this logs the details, then throws a new error to replace the original one.
-   *
-   * The original error includes the whole request, with the user's answers and access token. Those are personal, so they
-   * must not reach the logs. The new error leaves them out.
-   */
-  private async requestAndLogErrors<T>(request: () => Promise<T>): Promise<T> {
-    try {
-      return await request();
-    } catch (error) {
-      const { config: sent, response, message } = error as AxiosError;
-      this.logger.error(`CCD error: ${sent?.method} ${sent?.url} ${response?.status ?? message}`);
-      this.logger.info('Response: ', response?.data);
-      throw new Error('Could not save to CCD');
-    }
   }
 }
 

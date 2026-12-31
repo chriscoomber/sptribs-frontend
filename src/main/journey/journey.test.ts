@@ -4,6 +4,7 @@ import { PARKING_APPEAL, ParkingAnswers } from '../../test/example-journey/journ
 import { ANYTHING_ELSE } from '../../test/example-journey/pages/anything-else';
 import { BEFORE_YOU_SUBMIT } from '../../test/example-journey/pages/before-you-submit';
 import { HAS_WITNESS } from '../../test/example-journey/pages/has-witness';
+import { PHOTOS } from '../../test/example-journey/pages/photos';
 import { WITNESS_DETAILS } from '../../test/example-journey/pages/witness-details';
 import { YOUR_DETAILS } from '../../test/example-journey/pages/your-details';
 
@@ -28,7 +29,7 @@ describe('mistakes that do not compile', () => {
   test('a question that no page asks', () => {
     // @ts-expect-error `questionsNotAsked` is "witnessName" | "witnessPhoneNumber"
     const journey: Journey<ParkingAnswers> = defineJourney({
-      pages: [{ page: YOUR_DETAILS }, { page: HAS_WITNESS }, { page: ANYTHING_ELSE }],
+      pages: [{ page: YOUR_DETAILS }, { page: HAS_WITNESS }, { page: ANYTHING_ELSE }, { page: PHOTOS }],
       ...rest,
     });
     expect(journey).toBeDefined();
@@ -42,7 +43,13 @@ describe('mistakes that do not compile', () => {
     };
     // @ts-expect-error `questionsNotInJourney` is "favouriteColour"
     const journey: Journey<ParkingAnswers> = defineJourney({
-      pages: [{ page: YOUR_DETAILS }, { page: HAS_WITNESS }, { page: WITNESS_DETAILS }, { page: extraQuestion }],
+      pages: [
+        { page: YOUR_DETAILS },
+        { page: HAS_WITNESS },
+        { page: WITNESS_DETAILS },
+        { page: extraQuestion },
+        { page: PHOTOS },
+      ],
       ...rest,
     });
     expect(journey).toBeDefined();
@@ -60,6 +67,7 @@ describe('mistakes that do not compile', () => {
         { page: WITNESS_DETAILS },
         // @ts-expect-error `anythingElse` should be a string
         { page: wrongType },
+        { page: PHOTOS },
       ],
       ...rest,
     });
@@ -74,6 +82,7 @@ describe('mistakes that do not compile', () => {
         // @ts-expect-error there is no `hasWitnes`
         { page: WITNESS_DETAILS, showWhen: answers => answers.hasWitnes === 'Yes' },
         { page: ANYTHING_ELSE },
+        { page: PHOTOS },
       ],
       ...rest,
     });
@@ -89,6 +98,7 @@ describe('mistakes that do not compile', () => {
         { page: HAS_WITNESS },
         { page: WITNESS_DETAILS },
         { page: ANYTHING_ELSE },
+        { page: PHOTOS },
         // @ts-expect-error `OtherController` is for a journey that asks for `favouriteColour`
         { page: otherPage },
       ],

@@ -3,14 +3,15 @@
 {% if sessionErrors and sessionErrors.length > 0 %}
   {% set errorList = [] %}
   {% for item in sessionErrors %}
-    {% if item.errorType === 'errorSaving' %}
+    {% if item.propertyName === '*' %}
+      {# About the whole page, so there is nothing to link to. Older pages don't give the wording for saving errors. #}
       {% set errorList = (errorList.push({
-        text: errorSaving
+        text: errors['*'][item.errorType] or errorSaving
       }), errorList) %}
     {% else %}
       {% set suffix = '-' + item.subitemNames[0] if item.subitemNames and item.subitemNames.length > 0 else '' %}
       {% set errorList = (errorList.push({
-        href: '#' + item.propertyName + suffix,
+        href: '#' + (item.linkTo or item.propertyName + suffix),
         text: errors[item.propertyName][item.errorType]
       }), errorList) %}
     {% endif %}

@@ -31,6 +31,9 @@ interface BasePage<Controller> {
   /**
    * The class that handles requests for this page, if it does more than ask questions. See {@link ControllerClass}.
    *
+   * Some kinds of page set this themselves, such as those made with `defineUploadPage`. A journey can also have its own
+   * controllers, which go in the journey's folder.
+   *
    * Default: `PageController`.
    */
   controller?: Controller;
@@ -71,7 +74,7 @@ export const isQuestionPage = <Answers>(
 const DEFAULT_TEMPLATE = 'journey-page';
 
 /** A page's wording in one language. Labels and hints can use any other names, which `fields` and templates look up. */
-interface PageText {
+export interface PageText {
   /**
    * Shown in the title of the browser's tab, and as the heading at the top of the page.
    *
@@ -83,15 +86,17 @@ interface PageText {
   hint?: string;
   /** Shown as normal text under the title and hint. */
   paragraphs?: string[];
+  /** The wording on the button at the end of the page, if it isn't "Continue". */
+  continue?: string;
   [name: string]: unknown;
 }
 
 /**
  * Wording for a page that asks questions. Every question needs an entry in `errors`.
  *
- * This is only used in this file, by `defineQuestionPage`, as an extra type check.
+ * The functions that create pages, such as `defineQuestionPage`, use this as an extra type check.
  */
-type QuestionPageText<Answers> = PageText & {
+export type QuestionPageText<Answers> = PageText & {
   errors: { [Question in keyof Answers]-?: Partial<Record<ErrorCode, string>> };
 };
 

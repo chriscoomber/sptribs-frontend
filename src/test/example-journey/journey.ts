@@ -8,6 +8,7 @@
 import { CaseDate } from '../../main/app/case/case';
 import { YesOrNo } from '../../main/app/case/definition';
 import { Journey, defineJourney } from '../../main/journey/journey';
+import { UploadedDocument } from '../../main/journey/uploads/upload-page';
 
 import { PARKING_APPEAL_CCD } from './ccd';
 import { ANYTHING_ELSE } from './pages/anything-else';
@@ -15,6 +16,7 @@ import { APPEAL_SUBMITTED } from './pages/appeal-submitted';
 import { BEFORE_YOU_SUBMIT } from './pages/before-you-submit';
 import { CHECK_YOUR_ANSWERS } from './pages/check-your-answers';
 import { HAS_WITNESS } from './pages/has-witness';
+import { PHOTOS } from './pages/photos';
 import { WITNESS_DETAILS } from './pages/witness-details';
 import { YOUR_DETAILS } from './pages/your-details';
 
@@ -33,6 +35,8 @@ export interface ParkingAnswers {
   witnessPhoneNumber?: string;
   /** Empty if the user has nothing to add. */
   anythingElse: string;
+  /** Empty if the user has no photos. */
+  photos: UploadedDocument[];
 }
 
 export const PARKING_APPEAL: Journey<ParkingAnswers> = defineJourney({
@@ -43,6 +47,7 @@ export const PARKING_APPEAL: Journey<ParkingAnswers> = defineJourney({
     { page: HAS_WITNESS },
     { page: WITNESS_DETAILS, showWhen: answers => answers.hasWitness === YesOrNo.YES },
     { page: ANYTHING_ELSE },
+    { page: PHOTOS },
     { page: BEFORE_YOU_SUBMIT },
   ],
   checkYourAnswers: CHECK_YOUR_ANSWERS,

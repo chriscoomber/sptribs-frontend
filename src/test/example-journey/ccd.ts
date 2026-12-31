@@ -2,12 +2,16 @@
  * How the parking appeal is saved in CCD. The names here have to match the case type's definition in CCD.
  */
 import { CcdDetails, toCcdDate } from '../../main/journey/ccd/ccd-details';
+import { toCcdDocument } from '../../main/journey/uploads/upload-page';
 
 import type { ParkingAnswers } from './journey';
 
 export const PARKING_APPEAL_CCD = new CcdDetails<ParkingAnswers>({
   /** The ID of the case type. Each parking appeal is a new case of this type. */
   caseType: 'ParkingAppeal',
+
+  /** The ID of the jurisdiction that the case type belongs to. */
+  jurisdiction: 'ParkingTribunal',
 
   /**
    * The IDs of the CCD events that save the appeal. Citizens need permission to use them.
@@ -35,5 +39,17 @@ export const PARKING_APPEAL_CCD = new CcdDetails<ParkingAnswers>({
     witnessPhoneNumber: phoneNumber => ({ witness: { phoneNumber } }),
 
     anythingElse: 'otherInformation',
+
+    // Files need to be converted to CCD's own format. In CCD, `photos` is a list of a complex type, with `file` and
+    // `description` inside it.
+    photos: photos => ({
+      photos: photos.map(photo => ({
+        id: photo.id,
+        value: { file: toCcdDocument(photo), description: photo.description },
+      })),
+    }),
   },
+
+  /** Saved with all of the answers when the user submits. This is only needed if CCD needs anything else. */
+  extraFieldsOnSubmit: language => ({ preferredLanguage: language === 'cy' ? 'Welsh' : 'English' }),
 });

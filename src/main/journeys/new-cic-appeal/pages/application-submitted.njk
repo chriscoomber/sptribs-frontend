@@ -1,0 +1,17 @@
+{# Adds where the email will be sent, a link to give feedback, and a button to leave the service. #}
+{% extends "confirmation/confirmation-page.njk" %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+
+{% block after_paragraphs %}
+  <p class="govuk-body">{{ whatHappensNext(answers.subjectEmailAddress) }}</p>
+
+  {% set feedbackHtml %}
+    <b>{{ feedbackHeading }}</b><br>
+    {{ feedbackText }}<br>
+    <a class="govuk-link" href="https://www.smartsurvey.co.uk/s/SurveyExit/?service=Specials" target="_blank" rel="noopener">{{ feedbackLink }}</a>
+  {% endset %}
+  {{ govukNotificationBanner({ titleText: feedbackTitle, html: feedbackHtml }) }}
+
+  {{ govukButton({ text: closeAndExit, href: "/login", classes: "govuk-!-margin-bottom-0" }) }}
+{% endblock %}

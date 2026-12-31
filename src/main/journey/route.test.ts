@@ -4,6 +4,7 @@ import { APPEAL_SUBMITTED } from '../../test/example-journey/pages/appeal-submit
 import { BEFORE_YOU_SUBMIT } from '../../test/example-journey/pages/before-you-submit';
 import { CHECK_YOUR_ANSWERS } from '../../test/example-journey/pages/check-your-answers';
 import { HAS_WITNESS } from '../../test/example-journey/pages/has-witness';
+import { PHOTOS } from '../../test/example-journey/pages/photos';
 import { WITNESS_DETAILS } from '../../test/example-journey/pages/witness-details';
 import { YOUR_DETAILS } from '../../test/example-journey/pages/your-details';
 import { YesOrNo } from '../app/case/definition';
@@ -17,16 +18,26 @@ const details = {
 const witness = { [HAS_WITNESS.path]: { hasWitness: YesOrNo.YES } };
 const noWitness = { [HAS_WITNESS.path]: { hasWitness: YesOrNo.NO } };
 const witnessName = { [WITNESS_DETAILS.path]: { witnessName: 'Jo Jones', witnessPhoneNumber: '01234 567890' } };
-const nothingElse = { [ANYTHING_ELSE.path]: { anythingElse: '' } };
+const nothingElse = { [ANYTHING_ELSE.path]: { anythingElse: '' }, [PHOTOS.path]: { photos: [] } };
 
 const stateWith = (accepted: AcceptedAnswers<ParkingAnswers>, submitted = false): JourneyState<ParkingAnswers> => ({
   rawInput: {},
   accepted,
   errors: {},
+  sentCcdFields: [],
   submitted,
+  confirmationAnswers: {},
 });
 
-const everyPage = [YOUR_DETAILS, HAS_WITNESS, WITNESS_DETAILS, ANYTHING_ELSE, BEFORE_YOU_SUBMIT, CHECK_YOUR_ANSWERS];
+const everyPage = [
+  YOUR_DETAILS,
+  HAS_WITNESS,
+  WITNESS_DETAILS,
+  ANYTHING_ELSE,
+  PHOTOS,
+  BEFORE_YOU_SUBMIT,
+  CHECK_YOUR_ANSWERS,
+];
 const withoutWitnessDetails = everyPage.filter(page => page !== WITNESS_DETAILS);
 
 describe('getRoute', () => {

@@ -164,4 +164,6 @@ export type FormError = {
    * E.g. `subitemNames: ['day', 'year']` for a date input with errors in the day and year fields.
    */
   subitemNames?: string[];
+  /** The ID of what the error summary links to, if that isn't the field called `propertyName`. */
+  linkTo?: string;
 };

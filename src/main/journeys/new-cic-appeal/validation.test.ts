@@ -10,6 +10,8 @@ const HTML = '<b>Sam</b>';
 const EMAIL = 'sam@example.com';
 const PHONE = '01632 960 001';
 
+const DOCUMENT = { id: '1', name: 'form.pdf', url: 'http://cdam/1', binaryUrl: 'http://cdam/1/binary' };
+
 const date = (day: string, month: string, year: string) => ({ day, month, year });
 const tomorrow = (() => {
   const day = new Date();
@@ -22,11 +24,11 @@ const requiredText: [unknown, ErrorCode][] = [
   ['', ErrorCode.REQUIRED],
   ['  ', ErrorCode.REQUIRED],
 ];
-const plainText: [unknown, ErrorCode][] = [
-  ...requiredText,
+const linkOrHtml: [unknown, ErrorCode][] = [
   [LINK, ErrorCode.CONTAINS_MARKDOWN_LINK],
   [HTML, ErrorCode.CONTAINS_INVALID_CHARACTERS],
 ];
+const plainText: [unknown, ErrorCode][] = [...requiredText, ...linkOrHtml];
 const email: [unknown, ErrorCode][] = [...requiredText, ['sam', ErrorCode.INVALID]];
 const phone: [unknown, ErrorCode][] = [
   ...requiredText,
@@ -85,6 +87,11 @@ const QUESTIONS: Record<keyof CicAnswers, Question> = {
   representativeEmailAddress: { valid: EMAIL, invalid: email },
   cicaReferenceNumber: { valid: 'x1234', keptAs: 'X1234', invalid: [...plainText, ['1234', ErrorCode.INVALID]] },
   initialCicaDecisionDate: { valid: date('1', '2', '2025'), invalid: realDate },
+  tribunalFormDocuments: { valid: [DOCUMENT], invalid: [[[], ErrorCode.REQUIRED]] },
+  supportingDocuments: { valid: [DOCUMENT], invalid: [[[], ErrorCode.REQUIRED]] },
+  otherInfoDocuments: { valid: [], invalid: [] },
+  additionalInformation: { valid: '', invalid: linkOrHtml },
+  pcqId: { valid: undefined, invalid: [] },
 };
 
 /** Submits a valid answer to every question on the page, except for the one being tested. */
@@ -111,11 +118,13 @@ describe.each(
     });
   });
 
-  test.each(invalid)('rejects %j as %s, with wording in both languages', (answer, errorCode) => {
-    expect(submit(page, question, answer)).toEqual({
-      errors: [expect.objectContaining({ propertyName: question, errorType: errorCode })],
+  for (const [answer, errorCode] of invalid) {
+    test(`rejects ${JSON.stringify(answer)} as ${errorCode}, with wording in both languages`, () => {
+      expect(submit(page, question, answer)).toEqual({
+        errors: [expect.objectContaining({ propertyName: question, errorType: errorCode })],
+      });
+      expect(page.text.en.errors![question][errorCode]).toBeTruthy();
+      expect(page.text.cy.errors![question][errorCode]).toBeTruthy();
     });
-    expect(page.text.en.errors![question][errorCode]).toBeTruthy();
-    expect(page.text.cy.errors![question][errorCode]).toBeTruthy();
-  });
+  }
 });

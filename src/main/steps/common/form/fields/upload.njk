@@ -1,0 +1,22 @@
+{#
+  The part of an upload page that uploads one file. `journey/uploads/upload-page.njk` has the rest of the page.
+  `UploadPageController` and sptribs-e2etests rely on the names, IDs and button type here.
+#}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/file-upload/macro.njk" import govukFileUpload %}
+
+{{ govukFileUpload({
+  id: "file-upload-1",
+  name: "documents",
+  label: { text: getContent(field.label) },
+  errorMessage: getError(fieldName)
+}) }}
+
+{% for fieldName, field in descriptionFields %}
+  {% include "./" + field.type + ".njk" %}
+{% endfor %}
+
+<p class="govuk-body">{{ uploadGuidance }}</p>
+
+{# Browsers treat a type they don't know as "submit". #}
+{{ govukButton({ text: uploadButton, type: "upload document", preventDoubleClick: true }) }}

@@ -36,10 +36,17 @@ export const requiredText = z
   // The error if this check fails.
   .refine(value => value.trim() !== '', ErrorCode.REQUIRED);
 
-/** Text such as a name, which can't include a link or HTML. */
-export const requiredPlainText = requiredText
+/**
+ * Text that can be empty, but can't include a link or HTML. Browsers send a text box even when it's empty, so there is only
+ * no answer at all if the request didn't come from our page.
+ */
+export const optionalPlainText = z
+  .string(ErrorCode.REQUIRED)
   .refine(value => !isMarkDownLinkIncluded(value), ErrorCode.CONTAINS_MARKDOWN_LINK)
   .refine(value => !containsInvalidCharacters(value), ErrorCode.CONTAINS_INVALID_CHARACTERS);
+
+/** Text such as a name, which can't be empty, or include a link or HTML. */
+export const requiredPlainText = optionalPlainText.refine(value => value.trim() !== '', ErrorCode.REQUIRED);
 
 export const requiredEmailAddress = requiredText.refine(value => !isEmailValid(value), ErrorCode.INVALID);
 

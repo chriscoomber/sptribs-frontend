@@ -7,17 +7,22 @@
 import { CaseDate } from '../../app/case/case';
 import { YesOrNo } from '../../app/case/definition';
 import { Journey, defineJourney } from '../../journey/journey';
+import { UploadedDocument } from '../../journey/uploads/upload-page';
 
 import { NEW_CIC_APPEAL_CCD } from './ccd';
 import { APPLICATION_SUBMITTED } from './pages/application-submitted';
 import { CHECK_YOUR_ANSWERS } from './pages/check-your-answers';
 import { CICA_DECISION_DATE } from './pages/cica-decision-date';
 import { CICA_REFERENCE_NUMBER } from './pages/cica-reference-number';
+import { EQUALITY } from './pages/equality';
 import { REPRESENTATION } from './pages/representation';
 import { REPRESENTATION_QUALIFIED } from './pages/representation-qualified';
 import { REPRESENTATIVE_DETAILS } from './pages/representative-details';
 import { SUBJECT_CONTACT_DETAILS } from './pages/subject-contact-details';
 import { SUBJECT_DETAILS } from './pages/subject-details';
+import { UPLOAD_APPEAL_FORM } from './pages/upload-appeal-form';
+import { UPLOAD_OTHER_INFORMATION } from './pages/upload-other-information';
+import { UPLOAD_SUPPORTING_DOCUMENTS } from './pages/upload-supporting-documents';
 
 /** Every question in the journey, and the type of its answer once it has been validated. */
 export interface CicAnswers {
@@ -41,6 +46,17 @@ export interface CicAnswers {
   cicaReferenceNumber: string;
   /** The date on CICA's initial review decision letter. */
   initialCicaDecisionDate: CaseDate;
+
+  /** The tribunal form that they have filled in, which has the details of the appeal. */
+  tribunalFormDocuments: UploadedDocument[];
+  supportingDocuments: UploadedDocument[];
+  /** Anything else that supports the appeal. The description of each one says why it's relevant. */
+  otherInfoDocuments: UploadedDocument[];
+  /** Empty if they have nothing to add. */
+  additionalInformation: string;
+
+  /** The ID of their equality questionnaire, if they were sent to it. PCQ is the service that runs it. */
+  pcqId?: string;
 }
 
 const hasRepresentative = (answers: Partial<CicAnswers>): boolean => answers.representation === YesOrNo.YES;
@@ -56,7 +72,10 @@ export const NEW_CIC_APPEAL: Journey<CicAnswers> = defineJourney({
     { page: REPRESENTATIVE_DETAILS, showWhen: hasRepresentative },
     { page: CICA_REFERENCE_NUMBER },
     { page: CICA_DECISION_DATE },
-    // The uploads and equality pages go here. They will be added in a later piece of work.
+    { page: UPLOAD_APPEAL_FORM },
+    { page: UPLOAD_SUPPORTING_DOCUMENTS },
+    { page: UPLOAD_OTHER_INFORMATION },
+    { page: EQUALITY },
   ],
   checkYourAnswers: CHECK_YOUR_ANSWERS,
   confirmation: APPLICATION_SUBMITTED,

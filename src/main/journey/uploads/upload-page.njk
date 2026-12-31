@@ -1,0 +1,63 @@
+{#
+  Shows a page where users upload files: its title and paragraphs, what files are accepted, the files so far, and its
+  questions. To show something else at the top, extend this in a template of the page's own, and replace `introduction`.
+#}
+{% extends "common/page.njk" %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/details/macro.njk" import govukDetails %}
+
+{% block page_content %}
+  {% block introduction %}
+    <h1 class="govuk-heading-l">{{ title }}</h1>
+    {% for paragraph in paragraphs %}
+      <p class="govuk-body">{{ paragraph }}</p>
+    {% endfor %}
+  {% endblock %}
+
+  {% set requirementsHtml %}
+    <div class="govuk-body-s">
+      <ul>
+        {% for requirement in requirements %}<li>{{ requirement }}</li>{% endfor %}
+      </ul>
+      <p>{{ requirementsWarning }}</p>
+    </div>
+  {% endset %}
+  {{ govukDetails({ summaryText: requirementsLabel, html: requirementsHtml }) }}
+
+  {# Each file has its own form, because a form can't go inside another one. #}
+  <ul id="filesUploaded" class="govuk-list">
+    {% for document in uploadedDocuments %}
+      <li class="uploadedFile govuk-!-padding-top-2 govuk-!-padding-bottom-3 govuk-section-break govuk-section-break--visible">
+        <span>
+          {{ document.name }}
+          {% if document.description %}<br><br>{{ document.description }}{% endif %}
+        </span>
+        <form method="post" action="">
+          <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+          <button
+            type="submit"
+            name="deleteDocument"
+            value="{{ document.id }}"
+            class="hmcts-button-link"
+            aria-label="{{ delete }} {{ document.name }}"
+          >{{ delete }}</button>
+        </form>
+      </li>
+    {% endfor %}
+  </ul>
+{% endblock %}
+
+{% block form %}
+  {# The box for choosing a file, and the button that uploads it, are in `common/form/fields/upload.njk`. #}
+  <form class="formRow" method="post" action="" enctype="multipart/form-data" novalidate>
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    {% include "common/form/fields.njk" %}
+    {{ govukButton({
+      text: continue,
+      name: "saveAndContinue",
+      value: "true",
+      id: "main-form-submit",
+      preventDoubleClick: true
+    }) }}
+  </form>
+{% endblock %}
