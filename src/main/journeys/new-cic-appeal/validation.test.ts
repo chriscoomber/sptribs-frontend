@@ -1,6 +1,6 @@
 import { ErrorCode } from '../../journey/error-codes';
 import { validate } from '../../journey/form';
-import { QuestionPage, isQuestionPage } from '../../journey/page';
+import { ControllerClass, QuestionPage, isQuestionPage } from '../../journey/page';
 
 import { CicAnswers, NEW_CIC_APPEAL } from './journey';
 
@@ -88,7 +88,11 @@ const QUESTIONS: Record<keyof CicAnswers, Question> = {
 };
 
 /** Submits a valid answer to every question on the page, except for the one being tested. */
-const submit = (page: QuestionPage<Partial<CicAnswers>>, question: string, answer: unknown) => {
+const submit = (
+  page: QuestionPage<Partial<CicAnswers>, ControllerClass<CicAnswers>>,
+  question: string,
+  answer: unknown
+) => {
   const input = Object.fromEntries(Object.keys(page.fields).map(name => [name, QUESTIONS[name].valid]));
   return validate(page, { ...input, [question]: answer });
 };
