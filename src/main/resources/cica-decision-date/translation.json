@@ -42,7 +42,7 @@
     "cy": {
       "initialCicaDecisionDate": {
         "required": "Nodwch ddyddiad y llythyr adolygiad cychwynnol o benderfyniad CICA",
-        "incompleteDay": "Rhaid i ddddiad y llythyr adolygiad cychwynnol o benderfyniad CICA gynnwys diwrnod",
+        "incompleteDay": "Rhaid i ddyddiad y llythyr adolygiad cychwynnol o benderfyniad CICA gynnwys diwrnod",
         "incompleteMonth": "Rhaid i ddyddiad y llythyr adolygiad cychwynnol o benderfyniad CICA gynnwys mis",
         "incompleteYear": "Rhaid i ddyddiad y llythyr adolygiad cychwynnol o benderfyniad CICA gynnwys blwyddyn",
         "incompleteDayAndMonth": "Rhaid i ddyddiad y llythyr adolygiad cychwynnol o benderfyniad CICA gynnwys diwrnod a mis",
