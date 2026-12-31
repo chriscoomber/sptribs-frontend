@@ -295,6 +295,7 @@ describe('Validation', () => {
       { mockRef: 'SW1A!1AA', expected: 'invalid' },
       { mockRef: '<script>test</script>', expected: 'invalid' },
       { mockRef: '[me]google.com[me]', expected: 'invalid' },
+      { mockRef: '[link](https://example.com)', expected: 'invalid' },
     ])('validates the help with fees ref when %o', ({ mockRef, expected }) => {
       expect(isInvalidPostcode(mockRef)).toEqual(expected);
     });
